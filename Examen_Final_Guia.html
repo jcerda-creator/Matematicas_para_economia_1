@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen Final · Matemáticas para la Economía I · UNII</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+<style>
+:root{
+  --primary:#4a4a4a;--primary-dark:#2a2a2a;--primary-light:#e0e0e0;
+  --accent:#6a6a6a;--accent-light:#f0f0f0;
+  --success:#2e7d32;--success-light:#e8f5e9;
+  --danger:#c62828;--danger-light:#ffebee;
+  --warning:#ed6c02;--warning-light:#fff4e5;
+  --bg:#f5f5f5;--surface:#ffffff;--surface-2:#ebebeb;
+  --text:#1a1a1a;--text-muted:#707070;--border:#d4d4d4;
+  --btn-text:#ffffff;
+  --shadow:0 1px 3px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08);
+  --shadow-lg:0 10px 25px -5px rgba(0,0,0,.12),0 8px 10px -6px rgba(0,0,0,.08);
+  --radius:14px;--radius-sm:8px;
+  --font-base-size:16px;
+  --font-family:'Segoe UI',Roboto,-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+  --line-height-base:1.6;--letter-spacing-base:0;--word-spacing-base:0;
+}
+html[data-theme="dark"]{
+  --primary:#888888;--primary-dark:#666666;--primary-light:#333333;
+  --accent:#999999;--accent-light:#2a2a2a;
+  --success:#66bb6a;--success-light:#1b3a1e;
+  --danger:#ef5350;--danger-light:#3a1a1a;
+  --warning:#ffa726;--warning-light:#3a2a1a;
+  --bg:#1a1a1a;--surface:#252525;--surface-2:#303030;
+  --text:#e8e8e8;--text-muted:#999999;--border:#383838;--btn-text:#ffffff;
+  --shadow:0 1px 3px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.3);
+  --shadow-lg:0 10px 25px -5px rgba(0,0,0,.5),0 8px 10px -6px rgba(0,0,0,.3);
+}
+html[data-theme="dark"] .katex{color:var(--text)}
+html[data-a11y-contrast="high"]{
+  --bg:#ffffff;--surface:#ffffff;--surface-2:#f0f0f0;--text:#000000;--text-muted:#222222;--border:#000000;
+  --primary:#000000;--primary-dark:#000000;--primary-light:#ffff00;--accent:#000000;--accent-light:#ffff00;
+  --success:#006400;--success-light:#e0ffe0;--danger:#b00000;--danger-light:#ffe0e0;
+  --warning:#8a4b00;--warning-light:#fff0d0;
+}
+html[data-theme="dark"][data-a11y-contrast="high"]{
+  --bg:#000000;--surface:#000000;--surface-2:#1a1a1a;--text:#ffffff;--text-muted:#e0e0e0;--border:#ffffff;
+  --primary:#ffff00;--primary-dark:#ffff00;--primary-light:#333300;--accent:#ffff00;--accent-light:#333300;
+  --success:#00ff66;--success-light:#003300;--danger:#ff5555;--danger-light:#330000;
+  --warning:#ffaa00;--warning-light:#332200;
+}
+html[data-a11y-size="large"]{--font-base-size:20px}
+html[data-a11y-size="xlarge"]{--font-base-size:24px}
+html[data-a11y-spacing="wide"]{--line-height-base:2.0;--letter-spacing-base:0.05em;--word-spacing-base:0.2em}
+html[data-a11y-font="dyslexia"]{
+  --font-family:'Comic Sans MS','Trebuchet MS','Verdana',sans-serif;
+  --letter-spacing-base:0.08em;--word-spacing-base:0.25em;
+}
+html[data-a11y-motion="reduced"] *,
+html[data-a11y-motion="reduced"] *::before,
+html[data-a11y-motion="reduced"] *::after{
+  animation-duration:.001ms !important;animation-iteration-count:1 !important;
+  transition-duration:.001ms !important;scroll-behavior:auto !important;
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-family);background:var(--bg);color:var(--text);
+  line-height:var(--line-height-base);font-size:var(--font-base-size);
+  letter-spacing:var(--letter-spacing-base);word-spacing:var(--word-spacing-base);padding:0;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:1rem}
+a{color:var(--primary);text-decoration:none}
+.app{max-width:960px;margin:0 auto;padding:16px}
+
+header.topbar{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:var(--btn-text);padding:18px 20px;border-radius:var(--radius);box-shadow:var(--shadow-lg);position:relative;z-index:100;margin-bottom:14px}
+.topbar-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar h1{font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.topbar h1 .logo{font-size:1.4rem}
+.topbar-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--radius-sm);font-size:.9rem;font-weight:600;transition:all .15s;background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.btn:hover{background:var(--surface-2);transform:translateY(-1px)}
+.btn-primary{background:var(--primary);color:var(--btn-text);border-color:var(--primary)}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-success{background:var(--success);color:var(--btn-text);border-color:var(--success)}
+.btn-success:hover{filter:brightness(.9)}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--text-muted)}
+.btn-ghost:hover{background:var(--surface-2);color:var(--text)}
+.btn-sm{padding:6px 10px;font-size:.82rem}
+.btn-lg{padding:12px 20px;font-size:1rem}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-download{background:linear-gradient(135deg,var(--accent),var(--primary-dark));color:var(--btn-text);border:none;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.btn-download:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.btn-danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn-danger:hover{filter:brightness(.9)}
+.btn-warn{background:var(--warning);color:#fff;border-color:var(--warning)}
+
+.timer{background:rgba(255,255,255,.15);padding:6px 12px;border-radius:8px;font-weight:700;font-size:.9rem;font-variant-numeric:tabular-nums}
+.timer.off{display:none}
+
+.progress-global{margin-top:14px;background:rgba(255,255,255,.12);padding:10px 14px;border-radius:var(--radius-sm)}
+.progress-global-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:.88rem}
+.progress-bar{height:10px;background:rgba(255,255,255,.2);border-radius:50px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#ffffff,#c8e6c9);border-radius:50px;transition:width .6s ease;width:0}
+
+.view{display:none}
+.view.active{display:block}
+
+.examen-info{background:var(--surface);padding:24px;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px}
+.examen-info h2{font-size:1.6rem;margin-bottom:6px;color:var(--primary-dark)}
+.examen-info h3{font-size:1.05rem;color:var(--text-muted);font-weight:600;margin-bottom:16px}
+.examen-info ul{margin:12px 0 20px 20px;font-size:.95rem}
+.examen-info ul li{margin-bottom:6px}
+.form-row{margin-bottom:12px;display:flex;flex-direction:column;gap:4px}
+.form-row label{font-weight:600;font-size:.88rem;color:var(--text-muted)}
+.input-line{padding:10px 14px;border:2px solid var(--border);border-radius:var(--radius-sm);width:100%;max-width:360px;font-size:1rem;background:var(--surface);color:var(--text)}
+.input-line:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+
+.pregunta-card{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:var(--shadow);transition:all .2s}
+.pregunta-card.correcta{border-color:var(--success);background:linear-gradient(0deg,var(--success-light) 0%,var(--surface) 55%)}
+.pregunta-card.incorrecta{border-color:var(--danger)}
+.pregunta-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.pregunta-num{font-weight:700;color:var(--primary-dark);font-size:1rem;display:flex;align-items:center;gap:8px}
+.pregunta-num::before{content:'';display:inline-block;width:32px;height:32px;background:var(--primary);border-radius:50%;color:var(--btn-text);text-align:center;line-height:32px;font-size:.85rem;flex-shrink:0}
+.pregunta-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge-mod{background:var(--accent-light);color:var(--text);padding:4px 10px;border-radius:12px;font-size:.78rem;font-weight:700}
+.badge-pts{background:var(--primary-light);color:var(--primary-dark);padding:4px 10px;border-radius:12px;font-size:.78rem;font-weight:700}
+.pregunta-enunciado{font-size:1rem;margin-bottom:14px;line-height:var(--line-height-base)}
+
+.opciones{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.opcion{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:2px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .15s;background:var(--surface)}
+.opcion:hover{border-color:var(--primary);background:var(--primary-light)}
+.opcion.selected{border-color:var(--primary);background:var(--primary-light);box-shadow:inset 0 0 0 1px var(--primary)}
+.opcion.correct{border-color:var(--success);background:var(--success-light)}
+.opcion.incorrect{border-color:var(--danger);background:var(--danger-light)}
+.opcion:focus-visible{outline:3px solid var(--warning);outline-offset:2px}
+.opcion .marker{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;background:var(--surface);color:var(--text)}
+.opcion.selected .marker{border-color:var(--primary);background:var(--primary);color:var(--btn-text)}
+.opcion.correct .marker{border-color:var(--success);background:var(--success);color:#fff}
+.opcion.incorrect .marker{border-color:var(--danger);background:var(--danger);color:#fff}
+
+.input-wrap{margin-bottom:12px}
+.input-wrap .input-line{max-width:100%}
+
+.emparejar-grid{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.emparejar-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+.emp-left{padding:10px 14px;background:var(--surface-2);border-radius:var(--radius-sm);border:1px solid var(--border);font-size:.95rem}
+.emp-select{padding:10px 12px;border:2px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:.9rem;width:100%;cursor:pointer}
+.emp-select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.emp-select:disabled{opacity:.7;cursor:not-allowed}
+
+.pregunta-actions{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.feedback{padding:12px 14px;border-radius:var(--radius-sm);font-size:.92rem;border-left:4px solid}
+.feedback.ok{background:var(--success-light);color:var(--text);border-left-color:var(--success)}
+.feedback.err{background:var(--danger-light);color:var(--text);border-left-color:var(--danger)}
+.feedback-hint{margin-top:8px;padding:10px 12px;background:var(--surface-2);border-radius:var(--radius-sm);font-size:.88rem;line-height:var(--line-height-base)}
+.feedback-docente{margin-top:8px;padding:10px 12px;background:var(--warning-light);border-left:4px solid var(--warning);border-radius:var(--radius-sm);font-size:.88rem;line-height:var(--line-height-base)}
+.feedback-docente strong{color:var(--warning)}
+
+.btn-tts{padding:4px 10px;border-radius:6px;font-size:.8rem;background:var(--surface-2);border:1px solid var(--border);margin-left:6px}
+.btn-tts:hover{background:var(--primary-light)}
+
+.preguntas-container{display:flex;flex-direction:column;gap:16px}
+
+.examen-footer{background:var(--surface);padding:20px;border-radius:var(--radius);box-shadow:var(--shadow);text-align:center;margin-top:20px}
+.examen-footer p{font-size:.88rem;color:var(--text-muted);margin-bottom:12px}
+
+.resultados-card{background:var(--surface);padding:24px;border-radius:var(--radius);box-shadow:var(--shadow-lg);margin-bottom:16px}
+.resultado-header{text-align:center;border-bottom:2px solid var(--border);padding-bottom:16px;margin-bottom:16px}
+.resultado-header h2{color:var(--primary-dark);font-size:1.5rem;margin-bottom:4px}
+.resultado-sub{color:var(--text-muted);font-size:.92rem;margin-bottom:14px}
+.resultado-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;font-size:.9rem;text-align:left;margin-top:12px}
+.resultado-total{text-align:center;padding:20px 0;border-bottom:2px solid var(--border);margin-bottom:16px}
+.nota-num{font-size:3.6rem;font-weight:800;line-height:1;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.nota-num.aprobado{color:var(--success)}
+.nota-num.reprobado{color:var(--danger)}
+.nota-num span{font-size:1.4rem;color:var(--text-muted);font-weight:600}
+.nota-estado{display:inline-block;padding:6px 16px;border-radius:20px;font-size:.9rem;font-weight:800;letter-spacing:.5px;margin-bottom:8px}
+.nota-estado.aprobado{background:var(--success-light);color:var(--success);border:2px solid var(--success)}
+.nota-estado.reprobado{background:var(--danger-light);color:var(--danger);border:2px solid var(--danger)}
+.resultado-total p{font-size:.92rem;color:var(--text-muted);margin-top:6px}
+.resultado-detalle h3{margin-bottom:10px;font-size:1.05rem;color:var(--primary-dark)}
+.resultado-table{width:100%;border-collapse:collapse;font-size:.88rem;margin-bottom:10px}
+.resultado-table th,.resultado-table td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left}
+.resultado-table th{background:var(--surface-2);font-weight:700;color:var(--text-muted);font-size:.8rem;text-transform:uppercase}
+.resultado-table td.ok{color:var(--success);font-weight:700}
+.resultado-table td.err{color:var(--danger);font-weight:700}
+.resultado-footer{text-align:center;font-size:.85rem;color:var(--text-muted);margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+
+.banner-docente{background:var(--warning-light);border:2px solid var(--warning);border-radius:var(--radius-sm);padding:14px;margin-bottom:16px;font-size:.92rem}
+.banner-docente h4{color:var(--warning);margin-bottom:6px}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;align-items:flex-start;justify-content:center;z-index:400;padding:16px;overflow-y:auto}
+.modal-overlay.show{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius);padding:20px;max-width:520px;width:100%;margin-top:40px;box-shadow:var(--shadow-lg);color:var(--text)}
+.modal-wide{max-width:960px;margin-top:20px}
+.modal h3{color:var(--primary-dark);margin-bottom:12px;font-size:1.2rem}
+.modal .field{margin-bottom:12px}
+.modal .field label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px;color:var(--text-muted)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+
+.side-panel{position:fixed;top:0;right:-380px;width:360px;max-width:92vw;height:100vh;background:var(--surface);box-shadow:-4px 0 20px rgba(0,0,0,.15);transition:right .3s;z-index:350;overflow-y:auto;padding:20px;color:var(--text)}
+.side-panel.open{right:0}
+.side-panel h3{color:var(--primary-dark);margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--border);font-size:1.15rem}
+.side-panel-close{position:absolute;top:12px;right:14px;font-size:1.6rem;color:var(--text-muted);cursor:pointer;line-height:1}
+.side-panel-close:hover{color:var(--text)}
+.overlay-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:340}
+.overlay-bg.show{display:block}
+
+.a11y-option{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;cursor:pointer;transition:all .15s}
+.a11y-option:hover{background:var(--surface-2)}
+.a11y-option input[type="checkbox"]{width:20px;height:20px;margin-top:2px;flex-shrink:0;accent-color:var(--primary)}
+.a11y-option .a11y-text{flex:1;font-size:.92rem;line-height:1.5}
+.a11y-option .a11y-text strong{display:block;margin-bottom:2px}
+.a11y-option .a11y-text small{color:var(--text-muted);font-size:.8rem}
+
+.docente-tabla{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:8px}
+.docente-tabla th,.docente-tabla td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:left}
+.docente-tabla th{background:var(--surface-2);font-weight:700;font-size:.75rem;text-transform:uppercase;color:var(--text-muted);position:sticky;top:0}
+.docente-tabla tr:hover td{background:var(--surface-2)}
+.docente-tabla tbody tr{cursor:pointer}
+.docente-tabla td.num{text-align:right;font-variant-numeric:tabular-nums}
+.docente-tabla .aprobado-tag{color:var(--success);font-weight:700}
+.docente-tabla .reprobado-tag{color:var(--danger);font-weight:700}
+.docente-tabla .editado-tag{background:var(--warning-light);color:var(--warning);font-size:.7rem;padding:2px 6px;border-radius:8px;font-weight:700;margin-left:4px}
+
+.docente-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+.stat-box{background:var(--surface-2);border-radius:var(--radius-sm);padding:12px;text-align:center}
+.stat-box .stat-num{font-size:1.6rem;font-weight:800;color:var(--primary-dark);line-height:1.1}
+.stat-box .stat-lbl{font-size:.75rem;color:var(--text-muted);text-transform:uppercase;font-weight:600;margin-top:4px}
+
+.docente-acciones{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.badge-sync{display:inline-block;padding:3px 8px;border-radius:10px;font-size:.72rem;font-weight:700;margin-left:6px}
+.badge-sync.on{background:var(--success-light);color:var(--success);border:1px solid var(--success)}
+.badge-sync.off{background:var(--warning-light);color:var(--warning);border:1px solid var(--warning)}
+
+.analitica-preguntas{margin:12px 0;padding:12px;background:var(--surface-2);border-radius:var(--radius-sm);font-size:.85rem}
+.analitica-row{display:grid;grid-template-columns:40px 1fr 60px;gap:8px;align-items:center;margin-bottom:6px}
+.analitica-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.analitica-fill{height:100%;background:var(--primary);border-radius:4px;transition:width .4s}
+.analitica-pct{text-align:right;font-weight:700;font-size:.8rem;color:var(--text-muted)}
+
+.detalle-envio{background:var(--surface);border-radius:var(--radius-sm);padding:14px;margin-bottom:12px}
+.detalle-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;font-size:.88rem;margin-bottom:10px;padding:12px;background:var(--surface-2);border-radius:6px}
+.detalle-total{font-size:1.15rem;font-weight:700;margin:12px 0;text-align:center;padding:10px;background:var(--surface-2);border-radius:6px}
+.detalle-total.aprobado{color:var(--success)}
+.detalle-total.reprobado{color:var(--danger)}
+.pregunta-detalle{border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px;background:var(--surface)}
+.pregunta-detalle .pd-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px}
+.pregunta-detalle .pd-head strong{font-size:.95rem}
+.pd-pts-wrap{display:flex;gap:6px;align-items:center}
+.pd-pts-wrap input{width:74px;padding:4px 6px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text);text-align:right;font-size:.88rem}
+.pd-pts-wrap input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-light)}
+.pd-answer{font-size:.85rem;margin-bottom:6px}
+.pd-answer strong{color:var(--text-muted)}
+.pd-correct{font-size:.85rem;margin-bottom:8px;color:var(--text-muted)}
+.pd-comment{width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text);font-family:inherit;font-size:.82rem;resize:vertical}
+.pd-comment:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-light)}
+.pd-general{width:100%;min-height:60px;padding:8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-family:inherit;font-size:.9rem;resize:vertical}
+.pd-general:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-light)}
+.pd-estado{font-size:.78rem;padding:2px 8px;border-radius:8px;font-weight:700}
+.pd-estado.ok{background:var(--success-light);color:var(--success)}
+.pd-estado.err{background:var(--danger-light);color:var(--danger)}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--text);color:var(--bg);padding:12px 20px;border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);z-index:500;opacity:0;transition:all .3s;font-size:.9rem;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--success);color:#fff}
+.toast.error{background:var(--danger);color:#fff}
+.toast.info{background:var(--primary);color:#fff}
+
+footer{padding:20px;text-align:center;color:var(--text-muted);font-size:.82rem}
+
+@media(max-width:640px){
+  .app{padding:8px}
+  .topbar h1{font-size:.95rem}
+  .emparejar-row{grid-template-columns:1fr}
+  .nota-num{font-size:2.6rem}
+  .pregunta-card{padding:16px}
+  .btn{padding:7px 11px;font-size:.85rem}
+  .badge-mod,.badge-pts{font-size:.72rem;padding:3px 8px}
+  .analitica-row{grid-template-columns:30px 1fr 50px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-row">
+      <h1><span class="logo">🎓</span> Examen Final · Matemáticas para la Economía I · UNII</h1>
+      <div class="topbar-actions">
+        <div class="timer" id="timer">⏱ 00:00</div>
+        <button class="btn btn-ghost btn-sm" onclick="abrirPanelA11y()" title="Opciones de accesibilidad">♿ <span class="btn-label">Accesibilidad</span></button>
+        <button class="btn btn-ghost btn-sm" onclick="toggleDarkMode()" id="btn-dark-mode" title="Modo claro/oscuro">🌙 <span class="btn-label">Modo</span></button>
+        <button class="btn btn-ghost btn-sm" onclick="abrirModalDocente()" title="Panel del docente">👨‍🏫 <span class="btn-label">Docente</span></button>
+        <button class="btn btn-download btn-sm" onclick="descargarReporte()" title="Descargar reporte en PNG">📥 <span class="btn-label">Reporte</span></button>
+      </div>
+    </div>
+    <div class="progress-global">
+      <div class="progress-global-top">
+        <strong>Preguntas confirmadas</strong>
+        <span id="progress-pct">0 / 10</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </header>
+
+  <section id="view-inicio" class="view active">
+    <div class="examen-info">
+      <h2>📝 Examen Final</h2>
+      <h3>Matemáticas para la Economía I · Universidad Internacional de Innovación (UNII)</h3>
+      <p>Este examen evalúa los contenidos de las cinco clases del curso: propiedades de funciones, continuidad y límites, derivadas, regla de la cadena con exponenciales y logaritmos (con elasticidad), e integración aplicada.</p>
+      <ul>
+        <li><strong>10 preguntas</strong> · <strong>10 puntos cada una</strong> · Total: <strong>100 puntos</strong></li>
+        <li>Nota mínima aprobatoria: <strong>60 puntos</strong></li>
+        <li>Cada pregunta se confirma <strong>una sola vez</strong> (no hay segundos intentos).</li>
+        <li>Tiempo sugerido: <strong>90 minutos</strong> (el cronómetro solo cuenta tiempo, no penaliza).</li>
+        <li>¿Necesitas apoyos? Usa el botón <strong>♿ Accesibilidad</strong> en la barra superior.</li>
+        <li>Al finalizar podrás <strong>descargar tu reporte en PNG</strong> con el detalle de tu desempeño.</li>
+        <li>El docente puede <strong>revisar y comentar</strong> tu examen después de la entrega.</li>
+      </ul>
+      <div class="form-row">
+        <label for="inp-nombre">Nombre completo *</label>
+        <input id="inp-nombre" class="input-line" type="text" placeholder="Ej. Ana Pérez López" autocomplete="off">
+      </div>
+      <div class="form-row">
+        <label for="inp-matricula">Matrícula *</label>
+        <input id="inp-matricula" class="input-line" type="text" placeholder="Ej. 20241234" autocomplete="off">
+      </div>
+      <div class="form-row">
+        <label for="inp-grupo">Grupo *</label>
+        <input id="inp-grupo" class="input-line" type="text" placeholder="Ej. IF-3A" autocomplete="off">
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="comenzarExamen()" style="margin-top:8px">▶ Comenzar examen</button>
+    </div>
+  </section>
+
+  <section id="view-examen" class="view">
+    <div class="preguntas-container" id="preguntas-container"></div>
+    <div class="examen-footer">
+      <p>Al entregar, las preguntas no confirmadas se calificarán con 0 puntos y no podrás modificar tus respuestas.</p>
+      <button class="btn btn-danger btn-lg" onclick="entregarExamen()">📤 Entregar examen</button>
+    </div>
+  </section>
+
+  <section id="view-resultados" class="view">
+    <div class="resultados-card" id="resultados-card"></div>
+    <div style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px">
+      <button class="btn btn-download btn-lg" onclick="descargarReporte()">📥 Descargar reporte en PNG</button>
+      <button class="btn btn-lg" onclick="reiniciarExamen()">🔄 Reiniciar examen</button>
+    </div>
+  </section>
+
+  <footer>
+    Matemáticas para la Economía I · Ingeniería Financiera UNII · Examen Final<br>
+    Los datos se guardan localmente y, si está configurado, se sincronizan con Firebase Firestore.
+  </footer>
+</div>
+
+<div class="overlay-bg" id="overlay-bg" onclick="cerrarPaneles()"></div>
+
+<aside class="side-panel" id="panel-a11y">
+  <span class="side-panel-close" onclick="cerrarPaneles()">×</span>
+  <h3>♿ Opciones de accesibilidad</h3>
+  <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:14px">Ajusta el examen a tus necesidades. Los cambios se aplican de inmediato y se guardan en este dispositivo.</p>
+  <label class="a11y-option"><input type="checkbox" id="a11y-contrast" onchange="setA11y('contrast',this.checked)"><div class="a11y-text"><strong>Alto contraste</strong><small>Colores con máximo contraste para baja visión.</small></div></label>
+  <label class="a11y-option"><input type="checkbox" id="a11y-size" onchange="setA11y('size',this.checked)"><div class="a11y-text"><strong>Texto grande</strong><small>Aumenta el tamaño base de la letra a 20px.</small></div></label>
+  <label class="a11y-option"><input type="checkbox" id="a11y-font" onchange="setA11y('font',this.checked)"><div class="a11y-text"><strong>Fuente para dislexia</strong><small>Fuente y espaciado que facilitan la lectura.</small></div></label>
+  <label class="a11y-option"><input type="checkbox" id="a11y-spacing" onchange="setA11y('spacing',this.checked)"><div class="a11y-text"><strong>Espaciado ampliado</strong><small>Más espacio entre líneas, letras y palabras.</small></div></label>
+  <label class="a11y-option"><input type="checkbox" id="a11y-motion" onchange="setA11y('motion',this.checked)"><div class="a11y-text"><strong>Reducir animaciones</strong><small>Desactiva transiciones y movimientos.</small></div></label>
+  <label class="a11y-option"><input type="checkbox" id="a11y-tts" onchange="setA11y('tts',this.checked)"><div class="a11y-text"><strong>Lectura en voz alta</strong><small>Botón 🔊 en cada pregunta (voces del navegador).</small></div></label>
+  <label class="a11y-option"><input type="checkbox" id="a11y-timer" onchange="setA11y('timer',this.checked)"><div class="a11y-text"><strong>Tiempo libre</strong><small>Oculta el cronómetro sin dejar de registrar tiempo.</small></div></label>
+  <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="cerrarPaneles()">Listo</button>
+</aside>
+
+<div class="modal-overlay" id="modal-docente-login">
+  <div class="modal">
+    <h3>🔒 Acceso al panel del docente</h3>
+    <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:12px">Ingresa el PIN del docente para revisar los exámenes y agregar comentarios.</p>
+    <div class="field"><label for="inp-pin-docente">PIN</label>
+      <input id="inp-pin-docente" class="input-line" type="password" placeholder="••••••" autocomplete="off" onkeydown="if(event.key==='Enter'){validarPinDocente();}"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="cerrarModal('modal-docente-login')">Cancelar</button>
+      <button class="btn btn-primary" onclick="validarPinDocente()">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-docente-panel">
+  <div class="modal modal-wide">
+    <h3 id="docente-panel-title">👨‍🏫 Panel del docente</h3>
+    <div id="docente-contenido"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓN EDITABLE
+   ========================================================= */
+const DOCENTE_PIN = 'unii2026';
+const FIREBASE_CONFIG = {
+  apiKey:"", authDomain:"", projectId:"", storageBucket:"", messagingSenderId:"", appId:""
+};
+const FIRESTORE_COLLECTION = 'examen_final_mate_economia_unii';
+
+/* =========================================================
+   ESTADO
+   ========================================================= */
+const STORAGE_KEY     = 'examen_final_mate_econ_unii_v1';
+const SUBMISSIONS_KEY = 'examen_final_mate_econ_unii_submissions';
+const A11Y_KEY        = 'examen_final_mate_econ_unii_a11y';
+
+let EXAMEN = { usuario:{nombre:'',grupo:'',matricula:''}, respuestas:{}, iniciado:false, terminado:false, startTime:null, endTime:null };
+let A11Y = { contrast:false, size:false, font:false, spacing:false, motion:false, tts:false, timer:false };
+let FIREBASE_READY = false;
+let FIRESTORE = null;
+let ULTIMA_SYNC_ERROR = null;
+
+let DOCENTE_AUTENTICADO = false;
+let DOCENTE_VISTA = 'list';
+let DOCENTE_ENVIO_ACTUAL = null;
+
+/* =========================================================
+   PREGUNTAS
+   ========================================================= */
+const PREGUNTAS = [
+  { modulo:'Clase 1', tipo:'opcion_multiple', puntos:10,
+    enunciado:'La función de demanda de un producto es $q(p) = 200 - 4p$, donde $q$ es la cantidad demandada y $p$ el precio unitario. ¿Cuál es su función inversa $p(q)$?',
+    lectura:'La función de demanda de un producto es q de p igual a doscientos menos cuatro p. ¿Cuál es su función inversa p de q?',
+    opciones:['$p = 200 - 4q$','$p = 50 - \\dfrac{q}{4}$','$p = 50 + \\dfrac{q}{4}$','$p = \\dfrac{q - 200}{4}$'],
+    correcta:1 },
+  { modulo:'Clase 1', tipo:'emparejar', puntos:10,
+    enunciado:'Empareja cada función con la propiedad de simetría que le corresponde:',
+    lectura:'Empareja cada función con su simetría. x al cuadrado, x al cubo, coseno de x, seno de x.',
+    parejas:[
+      {izq:'$f(x) = x^{2}$', der:'Par'},
+      {izq:'$f(x) = x^{3}$', der:'Impar'},
+      {izq:'$f(x) = \\cos(x)$', der:'Par'},
+      {izq:'$f(x) = \\operatorname{sen}(x)$', der:'Impar'}
+    ] },
+  { modulo:'Clase 2', tipo:'numerica', puntos:10,
+    enunciado:'Calcula el siguiente límite. Factoriza el numerador para eliminar la indeterminación: $\\displaystyle\\lim_{x \\to 3} \\dfrac{x^{2} - 9}{x - 3}$. Escribe el resultado numérico.',
+    lectura:'Calcula el límite cuando x tiende a tres de x al cuadrado menos nueve, entre x menos tres. Escribe el resultado numérico.',
+    respuesta:6, tolerancia:0.01 },
+  { modulo:'Clase 2', tipo:'seleccion_multiple', puntos:10,
+    enunciado:'Marca TODAS las condiciones que se requieren para que una función $f$ sea continua en $x = a$.',
+    lectura:'Marca todas las condiciones para que f sea continua en a. Opciones: f de a existe; el límite existe; el límite es igual a f de a; f prima existe; f de a es igual a cero.',
+    opciones:['$f(a)$ existe','$\\lim_{x \\to a} f(x)$ existe','$\\lim_{x \\to a} f(x) = f(a)$',"$f'(a)$ existe",'$f(a) = 0$'],
+    correctas:[0,1,2] },
+  { modulo:'Clase 3', tipo:'opcion_multiple', puntos:10,
+    enunciado:'Deriva la función $f(x) = (2x + 1)(x^{2} - 3)$ utilizando la regla del producto. ¿Cuál es $f\'(x)$?',
+    lectura:'Deriva f de x igual a dos x más uno por x al cuadrado menos tres con la regla del producto. ¿Cuál es f prima de x?',
+    opciones:['$6x^{2} + 2x - 6$','$2x^{2} + 2x - 6$','$6x^{2} + 2x + 6$','$4x^{2} + 2x - 6$'],
+    correcta:0 },
+  { modulo:'Clase 3', tipo:'numerica', puntos:10,
+    enunciado:'La función de utilidad de una empresa es $\\Pi(q) = -q^{2} + 80q - 100$. ¿Para qué cantidad $q^{*}$ se maximiza la utilidad? Escribe el valor de $q^{*}$.',
+    lectura:'La función de utilidad es pi de q igual a menos q al cuadrado más ochenta q menos cien. ¿Para qué cantidad q asterisco se maximiza?',
+    respuesta:40, tolerancia:0.01 },
+  { modulo:'Clase 4', tipo:'opcion_multiple', puntos:10,
+    enunciado:'Aplicando la regla de la cadena, calcula la derivada de $f(x) = e^{3x^{2}}$.',
+    lectura:'Aplicando la regla de la cadena, calcula la derivada de f de x igual a e elevado a tres x al cuadrado.',
+    opciones:['$6x \\cdot e^{3x^{2}}$','$3x^{2} \\cdot e^{3x^{2}}$','$6x \\cdot e^{6x}$','$e^{3x^{2}}$'],
+    correcta:0 },
+  { modulo:'Clase 4', tipo:'numerica', puntos:10,
+    enunciado:'Dada la demanda $q(p) = 200 - 4p$, calcula la elasticidad precio de la demanda en $p = 20$. Escribe el valor con signo (fracción o decimal, p.ej. $-2/3$ o $-0.67$).',
+    lectura:'Dada la demanda q de p igual a doscientos menos cuatro p, calcula la elasticidad precio en p igual a veinte. Escribe el valor con signo.',
+    respuesta:-0.6667, tolerancia:0.02 },
+  { modulo:'Clase 5', tipo:'completar_hueco', puntos:10,
+    enunciado:'Calcula la integral indefinida $\\displaystyle\\int (3x^{2} + 2x)\\,dx$. Escribe el resultado <strong>sin incluir la constante de integración $C$</strong>.',
+    lectura:'Calcula la integral indefinida de tres x al cuadrado más dos x, de x. Escribe el resultado sin la constante C.',
+    respuestas:['x^3+x^2','x^{3}+x^{2}','x³+x²','x3+x2','x^3 + x^2'] },
+  { modulo:'Clase 5', tipo:'numerica', puntos:10,
+    enunciado:'Si el costo marginal de una empresa es $C\'(q) = 3q^{2} + 4q$ y su costo fijo es $C(0) = 500$, calcula el costo total de producir 10 unidades, es decir, evalúa $C(10)$.',
+    lectura:'Si el costo marginal es C prima de q igual a tres q al cuadrado más cuatro q y el costo fijo es quinientos, calcula el costo total de producir diez unidades.',
+    respuesta:1700, tolerancia:1 }
+];
+
+/* =========================================================
+   UTILIDADES
+   ========================================================= */
+function $(id){return document.getElementById(id);}
+function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderMath(el){
+  if(typeof renderMathInElement==='function'){
+    try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,errorColor:'#888888'});}catch(e){}
+  }
+}
+function setHTML(el,html){el.innerHTML=html;renderMath(el);}
+function toast(msg,type){
+  type=type||'info';const t=$('toast');t.textContent=msg;t.className='toast '+type+' show';
+  clearTimeout(t._to);t._to=setTimeout(()=>t.classList.remove('show'),3200);
+}
+function normalizeAns(s){
+  return String(s).toLowerCase().trim().replace(/\s+/g,'')
+    .replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4').replace(/⁵/g,'^5')
+    .replace(/⁻¹/g,'^-1').replace(/⁻²/g,'^-2').replace(/⁻³/g,'^-3')
+    .replace(/[{}]/g,'').replace(/[·×]/g,'*');
+}
+function parseNumeric(s){
+  s=String(s).trim().replace(',','.').replace(/\s/g,'');
+  if(s==='')return NaN;
+  if(s.includes('/')){
+    const p=s.split('/');
+    if(p.length===2){
+      const a=parseFloat(p[0]),b=parseFloat(p[1]);
+      if(!isNaN(a)&&!isNaN(b)&&b!==0)return a/b;
+    }
+  }
+  return parseFloat(s);
+}
+function formatPts(p){p=Number(p)||0;return Number.isInteger(p)?String(p):p.toFixed(2);}
+function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(EXAMEN));}catch(e){}}
+function loadState(){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)EXAMEN=Object.assign(EXAMEN,JSON.parse(raw));}catch(e){}}
+function saveA11y(){try{localStorage.setItem(A11Y_KEY,JSON.stringify(A11Y));}catch(e){}}
+function loadA11y(){try{const raw=localStorage.getItem(A11Y_KEY);if(raw)A11Y=Object.assign(A11Y,JSON.parse(raw));}catch(e){}}
+
+function loadSubmissions(){
+  try{
+    const raw=localStorage.getItem(SUBMISSIONS_KEY);
+    let list=raw?JSON.parse(raw):[];
+    list.forEach(e=>{
+      if(!e._localId) e._localId=(e.matricula||'x')+'_'+(e.fechaISO||Date.now())+'_'+Math.random().toString(36).slice(2,6);
+      if(!Array.isArray(e.preguntas)) e.preguntas=[];
+    });
+    return list;
+  }catch(e){return [];}
+}
+function saveSubmissions(list){try{localStorage.setItem(SUBMISSIONS_KEY,JSON.stringify(list));}catch(e){}}
+
+/* =========================================================
+   FIREBASE
+   ========================================================= */
+function firebaseConfigurado(){return FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.projectId;}
+function initFirebase(){
+  if(!firebaseConfigurado())return;
+  try{
+    if(typeof firebase==='undefined'){ULTIMA_SYNC_ERROR='SDK Firebase no cargó';return;}
+    if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+    FIRESTORE=firebase.firestore();FIREBASE_READY=true;
+  }catch(err){ULTIMA_SYNC_ERROR=err.message;FIREBASE_READY=false;}
+}
+async function subirEnvioFirestore(envio){
+  if(!FIREBASE_READY||!FIRESTORE)return{ok:false,motivo:'Firebase no configurado'};
+  try{
+    const ref=await FIRESTORE.collection(FIRESTORE_COLLECTION).add({...envio,creadoEn:firebase.firestore.FieldValue.serverTimestamp()});
+    return{ok:true,id:ref.id};
+  }catch(err){ULTIMA_SYNC_ERROR=err.message;return{ok:false,motivo:err.message};}
+}
+async function actualizarEnvioFirestore(firebaseId,data){
+  if(!FIREBASE_READY||!FIRESTORE||!firebaseId)return{ok:false,motivo:'Sin ID Firebase'};
+  try{
+    await FIRESTORE.collection(FIRESTORE_COLLECTION).doc(firebaseId).update({...data,actualizadoEn:firebase.firestore.FieldValue.serverTimestamp()});
+    return{ok:true};
+  }catch(err){ULTIMA_SYNC_ERROR=err.message;return{ok:false,motivo:err.message};}
+}
+async function traerEnviosFirestore(){
+  if(!FIREBASE_READY||!FIRESTORE)return[];
+  try{
+    const snap=await FIRESTORE.collection(FIRESTORE_COLLECTION).orderBy('fechaISO','desc').limit(500).get();
+    return snap.docs.map(d=>({...d.data(),_firebaseId:d.id}));
+  }catch(err){ULTIMA_SYNC_ERROR=err.message;return[];}
+}
+
+/* =========================================================
+   ACCESIBILIDAD
+   ========================================================= */
+function aplicarA11y(){
+  const html=document.documentElement;
+  html.setAttribute('data-a11y-contrast',A11Y.contrast?'high':'normal');
+  html.setAttribute('data-a11y-size',A11Y.size?'large':'normal');
+  html.setAttribute('data-a11y-font',A11Y.font?'dyslexia':'normal');
+  html.setAttribute('data-a11y-spacing',A11Y.spacing?'wide':'normal');
+  html.setAttribute('data-a11y-motion',A11Y.motion?'reduced':'normal');
+  const t=$('timer');if(t)t.classList.toggle('off',A11Y.timer);
+  const map={contrast:'a11y-contrast',size:'a11y-size',font:'a11y-font',spacing:'a11y-spacing',motion:'a11y-motion',tts:'a11y-tts',timer:'a11y-timer'};
+  Object.keys(map).forEach(k=>{const el=$(map[k]);if(el)el.checked=!!A11Y[k];});
+}
+function setA11y(k,v){A11Y[k]=!!v;saveA11y();aplicarA11y();if(k==='tts'&&EXAMEN.iniciado&&!EXAMEN.terminado)renderPreguntas();}
+function abrirPanelA11y(){$('overlay-bg').classList.add('show');$('panel-a11y').classList.add('open');}
+function cerrarPaneles(){$('overlay-bg').classList.remove('show');$('panel-a11y').classList.remove('open');}
+
+/* =========================================================
+   TTS
+   ========================================================= */
+let VOZActual=null;
+function cargarVoces(){
+  if(!('speechSynthesis' in window))return;
+  const v=speechSynthesis.getVoices();if(v.length===0)return;
+  VOZActual=v.find(x=>x.lang&&x.lang.toLowerCase().startsWith('es'))||v[0];
+}
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=cargarVoces;cargarVoces();}
+function leerPregunta(idx){
+  if(!('speechSynthesis' in window)){toast('Tu navegador no soporta lectura en voz alta','error');return;}
+  const q=PREGUNTAS[idx];if(!q)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(q.lectura||q.enunciado.replace(/\$[^$]*\$/g,''));
+  u.lang=(VOZActual&&VOZActual.lang)||'es-MX';if(VOZActual)u.voice=VOZActual;u.rate=0.95;
+  speechSynthesis.speak(u);
+}
+function detenerLectura(){if('speechSynthesis' in window)speechSynthesis.cancel();}
+
+/* =========================================================
+   TEMA
+   ========================================================= */
+function toggleDarkMode(){
+  const html=document.documentElement;const cur=html.getAttribute('data-theme');const next=cur==='dark'?'light':'dark';
+  html.setAttribute('data-theme',next);
+  const btn=$('btn-dark-mode');if(btn)btn.textContent=next==='dark'?'☀️ Modo':'🌙 Modo';
+  try{localStorage.setItem('tema',next);}catch(e){}
+}
+
+/* =========================================================
+   TIMER
+   ========================================================= */
+let timerInterval=null;
+function iniciarTimer(){detenerTimer();if(!EXAMEN.startTime)EXAMEN.startTime=new Date().toISOString();timerInterval=setInterval(actualizarTimer,1000);actualizarTimer();}
+function detenerTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;}}
+function actualizarTimer(){
+  const el=$('timer');if(!el)return;
+  const s=EXAMEN.startTime?new Date(EXAMEN.startTime).getTime():Date.now();
+  const e=EXAMEN.endTime?new Date(EXAMEN.endTime).getTime():Date.now();
+  const secs=Math.max(0,Math.floor((e-s)/1000));
+  el.textContent='⏱ '+String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');
+}
+
+/* =========================================================
+   RESPUESTAS LEGIBLES
+   ========================================================= */
+function renderStudentAnswerText(q,r,shuffledRights){
+  if(!r||r.valor===undefined||r.valor===null||r.valor==='')return '— Sin responder —';
+  if(q.tipo==='opcion_multiple'){
+    const i=Number(r.valor);
+    return (i>=0&&i<q.opciones.length)?`${String.fromCharCode(65+i)}) ${q.opciones[i]}`:'—';
+  }
+  if(q.tipo==='seleccion_multiple'){
+    if(!Array.isArray(r.valor)||r.valor.length===0)return '— Sin responder —';
+    return r.valor.map(i=>`${String.fromCharCode(65+Number(i))}) ${q.opciones[Number(i)]}`).join(' ; ');
+  }
+  if(q.tipo==='numerica'||q.tipo==='completar_hueco')return String(r.valor);
+  if(q.tipo==='emparejar'){
+    if(!Array.isArray(r.valor))return '— Sin responder —';
+    return q.parejas.map((p,j)=>{
+      const idx=r.valor[j];
+      const ans=(idx!==undefined&&idx!==null&&idx!==''&&shuffledRights)?shuffledRights[Number(idx)].text:'—';
+      return `${p.izq} → ${ans}`;
+    }).join(' | ');
+  }
+  return '—';
+}
+function renderCorrectAnswerText(q){
+  if(q.tipo==='opcion_multiple')return `${String.fromCharCode(65+q.correcta)}) ${q.opciones[q.correcta]}`;
+  if(q.tipo==='seleccion_multiple')return q.correctas.map(i=>`${String.fromCharCode(65+i)}) ${q.opciones[i]}`).join(' ; ');
+  if(q.tipo==='numerica')return String(q.respuesta);
+  if(q.tipo==='completar_hueco')return q.respuestas[0];
+  if(q.tipo==='emparejar')return q.parejas.map(p=>`${p.izq} → ${p.der}`).join(' | ');
+  return '—';
+}
+
+/* =========================================================
+   EXAMEN: LÓGICA
+   ========================================================= */
+function initPreguntasExtras(){
+  PREGUNTAS.forEach(q=>{
+    if(q.tipo==='emparejar'&&!q._shuffledRights){
+      const arr=q.parejas.map((p,i)=>({text:p.der,pair:i}));
+      for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+      q._shuffledRights=arr;
+    }
+  });
+}
+function comenzarExamen(){
+  const nombre=$('inp-nombre').value.trim();
+  const matricula=$('inp-matricula').value.trim();
+  const grupo=$('inp-grupo').value.trim();
+  if(!nombre||!matricula||!grupo){toast('Completa los tres campos para comenzar','error');return;}
+  EXAMEN={usuario:{nombre,matricula,grupo},respuestas:{},iniciado:true,terminado:false,startTime:new Date().toISOString(),endTime:null};
+  initPreguntasExtras();saveState();
+  mostrarVistaExamen();iniciarTimer();
+}
+function mostrarVistaExamen(){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  $('view-examen').classList.add('active');
+  renderPreguntas();actualizarProgreso();window.scrollTo(0,0);
+}
+function renderPreguntas(){
+  const cont=$('preguntas-container');if(!cont)return;
+  let html='';PREGUNTAS.forEach((q,i)=>{html+=renderPregunta(q,i);});setHTML(cont,html);
+}
+function renderPregunta(q,idx){
+  const r=EXAMEN.respuestas[idx]||{};
+  const cardCls='pregunta-card'+(r.confirmada?(r.correcta?' correcta':' incorrecta'):'');
+  const ttsBtn=A11Y.tts?`<button class="btn-tts" onclick="leerPregunta(${idx})" title="Escuchar">🔊 Escuchar</button>`:'';
+  let html=`<div class="${cardCls}" id="q-${idx}" role="group" aria-label="Pregunta ${idx+1}">
+    <div class="pregunta-header"><div class="pregunta-num">Pregunta ${idx+1}</div>
+      <div class="pregunta-meta"><span class="badge-mod">${q.modulo}</span><span class="badge-pts">${q.puntos} pts</span>${ttsBtn}</div></div>
+    <div class="pregunta-enunciado">${q.enunciado}</div>`;
+  if(q.tipo==='opcion_multiple'){
+    html+='<div class="opciones" role="radiogroup">';
+    q.opciones.forEach((op,i)=>{
+      let cls='opcion';
+      if(r.confirmada){if(i===q.correcta)cls+=' correct';else if(r.valor===i)cls+=' incorrect';}
+      else if(r.valor===i)cls+=' selected';
+      const pe=r.confirmada?'style="pointer-events:none"':'';
+      html+=`<div class="${cls}" ${pe} role="radio" aria-checked="${r.valor===i}" tabindex="0"
+        onclick="selOpcion(${idx},${i})" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();selOpcion(${idx},${i});}">
+        <div class="marker">${String.fromCharCode(65+i)}</div><div>${op}</div></div>`;
+    });
+    html+='</div>';
+  }else if(q.tipo==='seleccion_multiple'){
+    html+='<div class="opciones">';
+    q.opciones.forEach((op,i)=>{
+      const sel=Array.isArray(r.valor)&&r.valor.indexOf(i)!==-1;
+      let cls='opcion';
+      if(r.confirmada){if(q.correctas.indexOf(i)!==-1)cls+=' correct';else if(sel)cls+=' incorrect';}
+      else if(sel)cls+=' selected';
+      const pe=r.confirmada?'style="pointer-events:none"':'';
+      html+=`<div class="${cls}" ${pe} role="checkbox" aria-checked="${sel}" tabindex="0"
+        onclick="toggleMulti(${idx},${i})" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();toggleMulti(${idx},${i});}">
+        <div class="marker">${sel?'✓':''}</div><div>${op}</div></div>`;
+    });
+    html+='</div>';
+  }else if(q.tipo==='numerica'){
+    const val=r.valor!==undefined&&r.valor!==null?String(r.valor):'';
+    html+=`<div class="input-wrap"><input class="input-line" type="text" id="inp-${idx}" value="${escapeHtml(val)}"
+      placeholder="Escribe tu respuesta numérica" ${r.confirmada?'readonly':''}
+      oninput="setValor(${idx},this.value)" onkeydown="if(event.key==='Enter'&&!${r.confirmada}){confirmarRespuesta(${idx});}"></div>`;
+  }else if(q.tipo==='completar_hueco'){
+    const val=r.valor!==undefined&&r.valor!==null?String(r.valor):'';
+    html+=`<div class="input-wrap"><input class="input-line" type="text" id="inp-${idx}" value="${escapeHtml(val)}"
+      placeholder="Escribe la expresión resultante" ${r.confirmada?'readonly':''}
+      oninput="setValor(${idx},this.value)" onkeydown="if(event.key==='Enter'&&!${r.confirmada}){confirmarRespuesta(${idx});}"></div>`;
+  }else if(q.tipo==='emparejar'){
+    html+='<div class="emparejar-grid">';
+    q.parejas.forEach((p,j)=>{
+      const sel=Array.isArray(r.valor)?r.valor[j]:'';
+      html+=`<div class="emparejar-row"><div class="emp-left">${p.izq}</div>
+        <select class="emp-select" ${r.confirmada?'disabled':''} onchange="setEmpPareja(${idx},${j},this.value)">
+        <option value="">— Selecciona —</option>`;
+      q._shuffledRights.forEach((sr,k)=>{html+=`<option value="${k}" ${String(sel)===String(k)?'selected':''}>${sr.text}</option>`;});
+      html+='</select></div>';
+    });
+    html+='</div>';
+  }
+  html+='<div class="pregunta-actions">';
+  if(!r.confirmada){html+=`<button class="btn btn-primary" onclick="confirmarRespuesta(${idx})">✓ Confirmar respuesta</button>`;}
+  else{
+    if(r.correcta)html+=`<div class="feedback ok" role="status">✓ <strong>¡Correcto!</strong> +${formatPts(q.puntos)} puntos</div>`;
+    else{html+=`<div class="feedback err" role="status">✗ <strong>Incorrecto.</strong> +0 puntos</div><div class="feedback-hint">${respuestaCorrectaHTML(q)}</div>`;}
+  }
+  html+='</div></div>';
+  return html;
+}
+function respuestaCorrectaHTML(q){
+  if(q.tipo==='numerica')return 'Respuesta correcta: <strong>'+q.respuesta+'</strong>';
+  if(q.tipo==='completar_hueco')return 'Respuesta esperada: <strong>'+escapeHtml(q.respuestas[0])+'</strong>';
+  if(q.tipo==='opcion_multiple')return 'Opción correcta: <strong>'+q.opciones[q.correcta]+'</strong>';
+  if(q.tipo==='seleccion_multiple')return 'Opciones correctas: <strong>'+q.correctas.map(i=>q.opciones[i]).join(' · ')+'</strong>';
+  if(q.tipo==='emparejar')return 'Emparejamiento correcto:<br>'+q.parejas.map(p=>'• '+p.izq+' → <strong>'+p.der+'</strong>').join('<br>');
+  return '';
+}
+function setValor(idx,val){
+  if(!EXAMEN.respuestas[idx])EXAMEN.respuestas[idx]={};
+  if(EXAMEN.respuestas[idx].confirmada)return;
+  EXAMEN.respuestas[idx].valor=val;saveState();
+}
+function selOpcion(idx,i){
+  if(!EXAMEN.respuestas[idx])EXAMEN.respuestas[idx]={};
+  if(EXAMEN.respuestas[idx].confirmada)return;
+  EXAMEN.respuestas[idx].valor=i;saveState();
+  const c=$('q-'+idx);if(!c)return;
+  c.querySelectorAll('.opcion').forEach((o,k)=>{o.classList.toggle('selected',k===i);o.setAttribute('aria-checked',k===i?'true':'false');});
+}
+function toggleMulti(idx,i){
+  if(!EXAMEN.respuestas[idx])EXAMEN.respuestas[idx]={};
+  if(EXAMEN.respuestas[idx].confirmada)return;
+  const r=EXAMEN.respuestas[idx];if(!Array.isArray(r.valor))r.valor=[];
+  const p=r.valor.indexOf(i);if(p===-1)r.valor.push(i);else r.valor.splice(p,1);
+  saveState();
+  const c=$('q-'+idx);if(!c)return;
+  c.querySelectorAll('.opcion').forEach((o,k)=>{
+    const sel=r.valor.indexOf(k)!==-1;o.classList.toggle('selected',sel);o.setAttribute('aria-checked',sel?'true':'false');
+    const m=o.querySelector('.marker');if(m)m.textContent=sel?'✓':'';
+  });
+}
+function setEmpPareja(idx,j,val){
+  if(!EXAMEN.respuestas[idx])EXAMEN.respuestas[idx]={};
+  if(EXAMEN.respuestas[idx].confirmada)return;
+  const r=EXAMEN.respuestas[idx];if(!Array.isArray(r.valor))r.valor=[];
+  r.valor[j]=val;saveState();
+}
+function confirmarRespuesta(idx){
+  const q=PREGUNTAS[idx];if(!EXAMEN.respuestas[idx])EXAMEN.respuestas[idx]={};
+  const r=EXAMEN.respuestas[idx];if(r.confirmada)return;
+  if(q.tipo==='opcion_multiple'&&(r.valor===undefined||r.valor===null)){toast('Selecciona una opción primero','error');return;}
+  if(q.tipo==='seleccion_multiple'&&(!Array.isArray(r.valor)||r.valor.length===0)){toast('Marca al menos una opción','error');return;}
+  if((q.tipo==='numerica'||q.tipo==='completar_hueco')&&(r.valor===undefined||r.valor===null||String(r.valor).trim()==='')){toast('Escribe tu respuesta primero','error');return;}
+  if(q.tipo==='emparejar'&&(!Array.isArray(r.valor)||r.valor.length!==q.parejas.length||r.valor.some(v=>v===undefined||v===null||v===''))){toast('Completa todas las parejas','error');return;}
+  let ok=false;
+  if(q.tipo==='opcion_multiple')ok=(Number(r.valor)===q.correcta);
+  else if(q.tipo==='seleccion_multiple'){
+    const u=[...r.valor].map(Number).sort((a,b)=>a-b);const k=[...q.correctas].map(Number).sort((a,b)=>a-b);
+    ok=u.length===k.length&&u.every((v,i)=>v===k[i]);
+  }else if(q.tipo==='numerica'){const n=parseNumeric(r.valor);ok=!isNaN(n)&&Math.abs(n-q.respuesta)<=(q.tolerancia||0.01);}
+  else if(q.tipo==='completar_hueco'){const u=normalizeAns(r.valor);ok=q.respuestas.some(a=>normalizeAns(a)===u);}
+  else if(q.tipo==='emparejar'){
+    ok=true;
+    for(let j=0;j<q.parejas.length;j++){const pi=r.valor[j];if(pi===undefined||pi===null||pi===''){ok=false;break;}if(q._shuffledRights[Number(pi)].text!==q.parejas[j].der){ok=false;break;}}
+  }
+  r.correcta=ok;r.puntos=ok?q.puntos:0;r.confirmada=true;saveState();
+  const old=$('q-'+idx);
+  if(old){const w=document.createElement('div');w.innerHTML=renderPregunta(q,idx);const n=w.firstElementChild;old.replaceWith(n);renderMath(n);}
+  actualizarProgreso();
+  toast(ok?'✓ Respuesta correcta':'✗ Respuesta incorrecta',ok?'success':'error');
+}
+function actualizarProgreso(){
+  let c=0;PREGUNTAS.forEach((q,i)=>{if(EXAMEN.respuestas[i]&&EXAMEN.respuestas[i].confirmada)c++;});
+  const el=$('progress-pct');if(el)el.textContent=c+' / '+PREGUNTAS.length;
+  const b=$('progress-fill');if(b)b.style.width=(c*100/PREGUNTAS.length)+'%';
+}
+
+/* =========================================================
+   ENTREGAR
+   ========================================================= */
+async function entregarExamen(){
+  if(!EXAMEN.iniciado)return;
+  const sin=PREGUNTAS.filter((q,i)=>!(EXAMEN.respuestas[i]&&EXAMEN.respuestas[i].confirmada)).length;
+  const msg=sin>0?`Tienes ${sin} pregunta(s) sin confirmar. Se calificarán con 0 puntos. ¿Deseas entregar de todos modos?`:'¿Deseas entregar el examen? No podrás modificar tus respuestas.';
+  if(!confirm(msg))return;
+  PREGUNTAS.forEach((q,i)=>{if(!(EXAMEN.respuestas[i]&&EXAMEN.respuestas[i].confirmada)){EXAMEN.respuestas[i]={valor:null,correcta:false,puntos:0,confirmada:true};}});
+  EXAMEN.terminado=true;EXAMEN.endTime=new Date().toISOString();saveState();detenerTimer();detenerLectura();
+
+  let total=0,aciertos=0;
+  const preguntas=[];const detalle=[];
+  PREGUNTAS.forEach((q,i)=>{
+    const r=EXAMEN.respuestas[i]||{};
+    total+=(r.puntos||0);if(r.correcta)aciertos++;
+    preguntas.push({
+      num:i+1,modulo:q.modulo,tipo:q.tipo,
+      enunciado:q.enunciado,
+      respuestaEstudiante:renderStudentAnswerText(q,r,q._shuffledRights),
+      respuestaCorrecta:renderCorrectAnswerText(q),
+      correctaOriginal:!!r.correcta,
+      puntosOriginales:r.puntos||0,
+      puntosActuales:r.puntos||0,
+      comentarioDocente:''
+    });
+    detalle.push({num:i+1,modulo:q.modulo,tipo:q.tipo,correcta:!!r.correcta,puntos:r.puntos||0});
+  });
+  const fechaISO=new Date().toISOString();
+  const envio={
+    nombre:EXAMEN.usuario.nombre,matricula:EXAMEN.usuario.matricula,grupo:EXAMEN.usuario.grupo,
+    fechaISO,fecha:new Date().toLocaleString('es-MX'),
+    total,aciertos,aprobado:total>=60,
+    detalle,preguntas,
+    comentarioGeneral:'',
+    _localId:(EXAMEN.usuario.matricula||'x')+'_'+fechaISO,
+    _editadoPorDocente:false,
+    duracionSeg:EXAMEN.startTime?Math.floor((new Date(EXAMEN.endTime)-new Date(EXAMEN.startTime))/1000):0
+  };
+  const lista=loadSubmissions();lista.unshift(envio);saveSubmissions(lista);
+
+  if(FIREBASE_READY){
+    const res=await subirEnvioFirestore(envio);
+    if(res.ok){
+      // Guardar firebaseId localmente para futuras actualizaciones
+      const l2=loadSubmissions();
+      const idx=l2.findIndex(e=>e._localId===envio._localId);
+      if(idx>=0){l2[idx]._firebaseId=res.id;saveSubmissions(l2);}
+      toast('Envío sincronizado con Firebase','success');
+    }else{toast('Guardado local. Firebase: '+(res.motivo||'sin conexión'),'info');}
+  }else{toast('Examen guardado localmente','info');}
+  mostrarResultados();
+}
+
+/* =========================================================
+   RESULTADOS (estudiante)
+   ========================================================= */
+function getEdicionDocenteAlumno(){
+  if(!EXAMEN.usuario.matricula)return null;
+  const envios=loadSubmissions();
+  const sub=envios.find(e=>e.matricula===EXAMEN.usuario.matricula&&e._editadoPorDocente);
+  return sub||null;
+}
+function mostrarResultados(){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  $('view-resultados').classList.add('active');
+
+  const edit=getEdicionDocenteAlumno();
+  let total=0,aciertos=0;
+  const puntosPorPregunta=[];
+  if(edit&&Array.isArray(edit.preguntas)&&edit.preguntas.length===PREGUNTAS.length){
+    edit.preguntas.forEach(p=>{total+=(Number(p.puntosActuales)||0);if(p.correctaOriginal)aciertos++;});
+    edit.preguntas.forEach(p=>puntosPorPregunta.push({puntos:p.puntosActuales||0,comentario:p.comentarioDocente||'',ok:p.correctaOriginal}));
+  }else{
+    PREGUNTAS.forEach((q,i)=>{const r=EXAMEN.respuestas[i]||{};total+=(r.puntos||0);if(r.correcta)aciertos++;puntosPorPregunta.push({puntos:r.puntos||0,comentario:'',ok:!!r.correcta});});
+  }
+  const aprobado=total>=60;
+  const card=$('resultados-card');
+  const fecha=new Date().toLocaleString('es-MX');
+
+  let bannerHtml='';
+  if(edit){
+    bannerHtml=`<div class="banner-docente">
+      <h4>📝 El docente revisó tu examen</h4>
+      <p><strong>Fecha de revisión:</strong> ${escapeHtml(edit._fechaEdicion||'')}</p>
+      ${edit.comentarioGeneral?`<p style="margin-top:6px"><strong>Comentario general:</strong> ${escapeHtml(edit.comentarioGeneral)}</p>`:''}
+    </div>`;
+  }
+
+  const filas=PREGUNTAS.map((q,i)=>{
+    const p=puntosPorPregunta[i];
+    return `<tr>
+      <td>${i+1}</td>
+      <td>${q.modulo}</td>
+      <td>${q.tipo.replace(/_/g,' ')}</td>
+      <td class="${p.ok?'ok':'err'}">${p.ok?'✓ Correcta':'✗ Incorrecta'}</td>
+      <td>${formatPts(p.puntos)}/10</td>
+      <td>${p.comentario?escapeHtml(p.comentario):'—'}</td>
+    </tr>`;
+  }).join('');
+
+  card.innerHTML=`
+    ${bannerHtml}
+    <div class="resultado-header">
+      <h2>📋 Reporte de Examen Final</h2>
+      <p class="resultado-sub">Matemáticas para la Economía I · Universidad Internacional de Innovación (UNII)</p>
+      <div class="resultado-datos">
+        <div><strong>Estudiante:</strong> ${escapeHtml(EXAMEN.usuario.nombre)}</div>
+        <div><strong>Matrícula:</strong> ${escapeHtml(EXAMEN.usuario.matricula)}</div>
+        <div><strong>Grupo:</strong> ${escapeHtml(EXAMEN.usuario.grupo)}</div>
+        <div><strong>Fecha de entrega:</strong> ${escapeHtml(fecha)}</div>
+      </div>
+    </div>
+    <div class="resultado-total">
+      <div class="nota-num ${aprobado?'aprobado':'reprobado'}">${formatPts(total)}<span>/100</span></div>
+      <div class="nota-estado ${aprobado?'aprobado':'reprobado'}">${aprobado?'✓ APROBADO':'✗ NO APROBADO'}</div>
+      <p>Aciertos: <strong>${aciertos}</strong> de <strong>${PREGUNTAS.length}</strong> preguntas · Nota mínima aprobatoria: 60/100</p>
+    </div>
+    <div class="resultado-detalle">
+      <h3>Detalle por pregunta</h3>
+      <table class="resultado-table">
+        <thead><tr><th>#</th><th>Módulo</th><th>Tipo</th><th>Estado</th><th>Puntos</th><th>Comentario del docente</th></tr></thead>
+        <tbody>${filas}</tbody>
+      </table>
+    </div>
+    <div class="resultado-footer">${edit?'Calificación revisada por el docente.':'Este reporte es evidencia del examen.'} Descárgalo en PNG con el botón inferior.</div>`;
+  renderMath(card);window.scrollTo(0,0);
+}
+function reiniciarExamen(){
+  if(!confirm('Se borrarán tus respuestas y podrás comenzar de nuevo. ¿Continuar?'))return;
+  EXAMEN={usuario:{nombre:'',grupo:'',matricula:''},respuestas:{},iniciado:false,terminado:false,startTime:null,endTime:null};
+  saveState();detenerTimer();detenerLectura();
+  ['inp-nombre','inp-matricula','inp-grupo'].forEach(id=>{const el=$(id);if(el)el.value='';});
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  $('view-inicio').classList.add('active');
+  $('timer').textContent='⏱ 00:00';$('progress-pct').textContent='0 / 10';$('progress-fill').style.width='0%';
+  window.scrollTo(0,0);toast('Examen reiniciado','info');
+}
+
+/* =========================================================
+   DESCARGA PNG
+   ========================================================= */
+async function descargarReporte(){
+  if(!EXAMEN.terminado){toast('Primero debes entregar el examen','error');return;}
+  const card=$('resultados-card');if(!card)return;
+  if(typeof html2canvas!=='function'){toast('Herramienta no disponible','error');return;}
+  try{
+    toast('Generando imagen…','info');
+    const canvas=await html2canvas(card,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+    const link=document.createElement('a');
+    link.download='Examen_Final_MatEconomia_'+(EXAMEN.usuario.nombre||'estudiante').replace(/\s+/g,'_')+'.png';
+    link.href=canvas.toDataURL('image/png');
+    document.body.appendChild(link);link.click();document.body.removeChild(link);
+    toast('Reporte descargado','success');
+  }catch(err){console.error(err);toast('No se pudo generar la imagen','error');}
+}
+
+/* =========================================================
+   PANEL DEL DOCENTE
+   ========================================================= */
+function abrirModalDocente(){
+  if(DOCENTE_AUTENTICADO){mostrarPanelDocente();return;}
+  $('modal-docente-login').classList.add('show');
+  setTimeout(()=>{const i=$('inp-pin-docente');if(i)i.focus();},100);
+}
+function validarPinDocente(){
+  const pin=($('inp-pin-docente').value||'').trim();
+  if(pin===DOCENTE_PIN){
+    DOCENTE_AUTENTICADO=true;$('inp-pin-docente').value='';
+    cerrarModal('modal-docente-login');mostrarPanelDocente();
+  }else{
+    toast('PIN incorrecto','error');$('inp-pin-docente').value='';$('inp-pin-docente').focus();
+  }
+}
+function cerrarModal(id){const m=$(id);if(m)m.classList.remove('show');}
+
+async function mostrarPanelDocente(){
+  const cont=$('docente-contenido');if(!cont)return;
+  $('modal-docente-panel').classList.add('show');
+
+  if(DOCENTE_VISTA==='detail'&&DOCENTE_ENVIO_ACTUAL){
+    cont.innerHTML=renderDetalleEnvio(DOCENTE_ENVIO_ACTUAL);
+    renderMath(cont);
+    // Restaurar valores de los inputs (algunos navegadores lo necesitan)
+    return;
+  }
+
+  cont.innerHTML='<p style="color:var(--text-muted)">Cargando envíos…</p>';
+
+  let envios=loadSubmissions();
+  let origen='local';
+  if(FIREBASE_READY){
+    const rem=await traerEnviosFirestore();
+    if(rem.length>0){
+      const map=new Map();
+      [...envios,...rem].forEach(e=>{
+        const key=(e.matricula||'')+'|'+(e.fechaISO||'');
+        if(!map.has(key))map.set(key,e);
+        else{
+          const cur=map.get(key);
+          // Preferir la versión editada por docente
+          if(e._editadoPorDocente&&!cur._editadoPorDocente)map.set(key,e);
+          // Preservar _localId local
+          if(cur._localId&&!map.get(key)._localId)map.get(key)._localId=cur._localId;
+        }
+      });
+      envios=[...map.values()].sort((a,b)=>(b.fechaISO||'').localeCompare(a.fechaISO||''));
+      origen='firebase+local';
+    }else{origen='local (Firebase sin datos)';}
+  }else{origen='local (Firebase no configurado)';}
+
+  const totalE=envios.length;
+  const aprobados=envios.filter(e=>e.aprobado).length;
+  const reprobados=totalE-aprobados;
+  const promedio=totalE?Math.round(envios.reduce((s,e)=>s+(Number(e.total)||0),0)/totalE*100)/100:0;
+
+  // Analítica por pregunta
+  let analiticaHtml='';
+  if(totalE>0){
+    const aciertosPorPregunta=Array(PREGUNTAS.length).fill(0);
+    envios.forEach(e=>{
+      if(Array.isArray(e.preguntas)){
+        e.preguntas.forEach((p,i)=>{if(p.correctaOriginal)aciertosPorPregunta[i]++;});
+      }else if(Array.isArray(e.detalle)){
+        e.detalle.forEach(d=>{if(d.correcta&&d.num-1<PREGUNTAS.length)aciertosPorPregunta[d.num-1]++;});
+      }
+    });
+    analiticaHtml=`<div class="analitica-preguntas"><strong style="display:block;margin-bottom:8px">📊 Aciertos por pregunta (sobre ${totalE})</strong>`;
+    aciertosPorPregunta.forEach((a,i)=>{
+      const pct=Math.round(a*100/totalE);
+      analiticaHtml+=`<div class="analitica-row"><span style="font-weight:700;color:var(--primary-dark)">P${i+1}</span>
+        <div class="analitica-bar"><div class="analitica-fill" style="width:${pct}%"></div></div>
+        <span class="analitica-pct">${pct}%</span></div>`;
+    });
+    analiticaHtml+='</div>';
+  }
+
+  const badge=FIREBASE_READY?'<span class="badge-sync on">Firebase activo</span>':'<span class="badge-sync off">Firebase no configurado</span>';
+
+  const filas=envios.length===0
+    ?'<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:20px">Sin envíos registrados aún.</td></tr>'
+    :envios.map((e,i)=>`<tr onclick="abrirDetalleDocente('${e._localId}')">
+        <td>${i+1}</td>
+        <td>${escapeHtml(e.nombre||'')}${e._editadoPorDocente?'<span class="editado-tag">editado</span>':''}</td>
+        <td>${escapeHtml(e.matricula||'')}</td>
+        <td>${escapeHtml(e.grupo||'')}</td>
+        <td class="num ${e.aprobado?'aprobado-tag':'reprobado-tag'}">${formatPts(e.total)}</td>
+        <td class="num">${e.aciertos||0}/10</td>
+        <td>${escapeHtml(e.fecha||'')}</td>
+        <td style="text-align:center">🔍</td>
+      </tr>`).join('');
+
+  cont.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <div>${badge} <small style="color:var(--text-muted)">Origen: ${origen}</small></div>
+      <small style="color:var(--text-muted)">${ULTIMA_SYNC_ERROR?'Último error: '+escapeHtml(ULTIMA_SYNC_ERROR):''}</small>
+    </div>
+    <div class="docente-stats">
+      <div class="stat-box"><div class="stat-num">${totalE}</div><div class="stat-lbl">Envíos</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--success)">${aprobados}</div><div class="stat-lbl">Aprobados</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--danger)">${reprobados}</div><div class="stat-lbl">Reprobados</div></div>
+      <div class="stat-box"><div class="stat-num">${formatPts(promedio)}</div><div class="stat-lbl">Promedio</div></div>
+    </div>
+    ${analiticaHtml}
+    <div class="docente-acciones">
+      <button class="btn btn-primary btn-sm" onclick="mostrarPanelDocente()">🔄 Actualizar</button>
+      <button class="btn btn-download btn-sm" onclick="exportarCSV()">📊 Exportar CSV</button>
+      ${FIREBASE_READY?'<button class="btn btn-success btn-sm" onclick="sincronizarTodoFirebase()">☁️ Sincronizar todo</button>':''}
+      <button class="btn btn-danger btn-sm" onclick="borrarTodosEnvios()">🗑 Borrar locales</button>
+    </div>
+    <p style="font-size:.8rem;color:var(--text-muted);margin:8px 0">Haz clic en cualquier fila para revisar, comentar y ajustar la puntuación del alumno.</p>
+    <div style="max-height:340px;overflow:auto;border:1px solid var(--border);border-radius:8px">
+      <table class="docente-tabla">
+        <thead><tr><th>#</th><th>Nombre</th><th>Matrícula</th><th>Grupo</th><th style="text-align:right">Puntos</th><th style="text-align:right">Aciertos</th><th>Fecha</th><th></th></tr></thead>
+        <tbody>${filas}</tbody>
+      </table>
+    </div>
+  `;
+  renderMath(cont);
+}
+
+function abrirDetalleDocente(localId){
+  const envios=loadSubmissions();
+  const envio=envios.find(e=>e._localId===localId);
+  if(!envio){toast('Envío no encontrado','error');return;}
+  DOCENTE_ENVIO_ACTUAL=envio;
+  DOCENTE_VISTA='detail';
+  mostrarPanelDocente();
+}
+function volverListaDocente(){
+  DOCENTE_VISTA='list';DOCENTE_ENVIO_ACTUAL=null;mostrarPanelDocente();
+}
+
+function renderDetalleEnvio(envio){
+  // Calcular total actual
+  const totalActual=(envio.preguntas||[]).reduce((s,p)=>s+(Number(p.puntosActuales)||0),0);
+  const aprobado=totalActual>=60;
+  let html=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+      <button class="btn btn-ghost btn-sm" onclick="volverListaDocente()">← Volver a la lista</button>
+      <span style="font-size:.82rem;color:var(--text-muted)">${envio._editadoPorDocente?'✓ Editado el '+escapeHtml(envio._fechaEdicion||''):'Sin ediciones'}</span>
+    </div>
+    <div class="detalle-info">
+      <div><strong>Estudiante:</strong> ${escapeHtml(envio.nombre||'')}</div>
+      <div><strong>Matrícula:</strong> ${escapeHtml(envio.matricula||'')}</div>
+      <div><strong>Grupo:</strong> ${escapeHtml(envio.grupo||'')}</div>
+      <div><strong>Fecha envío:</strong> ${escapeHtml(envio.fecha||'')}</div>
+      <div><strong>Duración:</strong> ${envio.duracionSeg?Math.floor(envio.duracionSeg/60)+' min '+envio.duracionSeg%60+' s':'—'}</div>
+    </div>
+    <div class="detalle-total ${aprobado?'aprobado':'reprobado'}">
+      Total actual: <span id="total-live">${formatPts(totalActual)}</span>/100 · ${aprobado?'✓ Aprobado':'✗ Reprobado'}
+    </div>
+    <div style="margin-bottom:14px">
+      <label style="font-size:.85rem;color:var(--text-muted);font-weight:600;display:block;margin-bottom:4px">Comentario general para el alumno:</label>
+      <textarea id="comentario-general" class="pd-general" placeholder="Retroalimentación general sobre el examen…">${escapeHtml(envio.comentarioGeneral||'')}</textarea>
+    </div>
+    <div style="font-size:.9rem;font-weight:700;margin-bottom:8px;color:var(--primary-dark)">Detalle por pregunta</div>
+  `;
+
+  (envio.preguntas||[]).forEach((p,i)=>{
+    html+=`
+      <div class="pregunta-detalle">
+        <div class="pd-head">
+          <strong>Pregunta ${p.num} · ${escapeHtml(p.modulo)} <span class="pd-estado ${p.correctaOriginal?'ok':'err'}">${p.correctaOriginal?'✓ Original':'✗ Original'}</span></strong>
+          <div class="pd-pts-wrap">
+            <input type="number" step="0.01" min="0" max="20" 
+              value="${Number(p.puntosActuales).toFixed(2).replace(/\.00$/,'')}"
+              data-pregunta="${i}" class="puntos-input" oninput="actualizarTotalLive()">
+            <span style="font-size:.78rem;color:var(--text-muted)">pts</span>
+          </div>
+        </div>
+        <div class="pd-answer"><strong>Respuesta del alumno:</strong> ${p.respuestaEstudiante||'—'}</div>
+        <div class="pd-correct"><strong>Respuesta correcta:</strong> ${p.respuestaCorrecta||'—'}</div>
+        <textarea data-comentario="${i}" class="pd-comment" placeholder="Comentario para esta pregunta (opcional)">${escapeHtml(p.comentarioDocente||'')}</textarea>
+      </div>
+    `;
+  });
+
+  html+=`
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap">
+      <button class="btn btn-ghost" onclick="volverListaDocente()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarCambiosDocente()">💾 Guardar cambios</button>
+    </div>
+  `;
+  return html;
+}
+
+function actualizarTotalLive(){
+  const inputs=document.querySelectorAll('.puntos-input');
+  let total=0;inputs.forEach(inp=>{total+=parseFloat(inp.value)||0;});
+  const el=$('total-live');if(!el)return;
+  el.textContent=formatPts(total);
+  const card=el.closest('.detalle-total');
+  if(card){card.classList.toggle('aprobado',total>=60);card.classList.toggle('reprobado',total<60);}
+}
+
+async function guardarCambiosDocente(){
+  const envio=DOCENTE_ENVIO_ACTUAL;if(!envio)return;
+  const inputs=document.querySelectorAll('.puntos-input');
+  const comments=document.querySelectorAll('.pd-comment');
+  inputs.forEach(inp=>{
+    const idx=parseInt(inp.getAttribute('data-pregunta'),10);
+    const v=parseFloat(inp.value);envio.preguntas[idx].puntosActuales=isNaN(v)?0:v;
+  });
+  comments.forEach(c=>{
+    const idx=parseInt(c.getAttribute('data-comentario'),10);
+    envio.preguntas[idx].comentarioDocente=c.value;
+  });
+  envio.comentarioGeneral=$('comentario-general').value;
+  envio._editadoPorDocente=true;
+  envio._fechaEdicion=new Date().toLocaleString('es-MX');
+  envio.total=envio.preguntas.reduce((s,p)=>s+(Number(p.puntosActuales)||0),0);
+  envio.aprobado=envio.total>=60;
+
+  // Guardar local
+  const envios=loadSubmissions();
+  const idxLocal=envios.findIndex(e=>e._localId===envio._localId);
+  if(idxLocal>=0)envios[idxLocal]=envio;else envios.unshift(envio);
+  saveSubmissions(envios);
+
+  // Sincronizar Firebase
+  if(envio._firebaseId){
+    const res=await actualizarEnvioFirestore(envio._firebaseId,{
+      total:envio.total,aprobado:envio.aprobado,preguntas:envio.preguntas,
+      comentarioGeneral:envio.comentarioGeneral,
+      _editadoPorDocente:true,_fechaEdicion:envio._fechaEdicion
+    });
+    if(!res.ok)toast('Guardado local. Firebase: '+(res.motivo||'error'),'info');
+    else toast('Cambios guardados y sincronizados','success');
+  }else{
+    toast('Cambios guardados localmente','success');
+  }
+
+  // Reflejar en el estado del alumno si es el mismo navegador
+  reflejarEdicionEnAlumno(envio);
+
+  DOCENTE_VISTA='list';DOCENTE_ENVIO_ACTUAL=null;
+  mostrarPanelDocente();
+}
+
+function reflejarEdicionEnAlumno(envio){
+  if(!EXAMEN.terminado||!EXAMEN.usuario.matricula)return;
+  if(EXAMEN.usuario.matricula!==envio.matricula)return;
+  // Recalcular EXAMEN.respuestas según puntosActuales para que el reporte se actualice
+  (envio.preguntas||[]).forEach((p,i)=>{
+    if(!EXAMEN.respuestas[i])EXAMEN.respuestas[i]={};
+    EXAMEN.respuestas[i].puntos=Number(p.puntosActuales)||0;
+  });
+  saveState();
+  // Si el alumno está en la vista de resultados, refrescar
+  if($('view-resultados').classList.contains('active'))mostrarResultados();
+}
+
+/* =========================================================
+   EXPORTAR / SINCRONIZAR / BORRAR
+   ========================================================= */
+function exportarCSV(){
+  const envios=loadSubmissions();
+  if(envios.length===0){toast('No hay envíos para exportar','error');return;}
+  const headers=['Nombre','Matrícula','Grupo','Fecha','Total','Aciertos','Aprobado','Editado','Fecha edición','Comentario general','Duración (s)'];
+  const rows=envios.map(e=>[
+    e.nombre||'',e.matricula||'',e.grupo||'',e.fecha||'',
+    e.total||0,e.aciertos||0,e.aprobado?'Sí':'No',
+    e._editadoPorDocente?'Sí':'No',e._fechaEdicion||'',
+    (e.comentarioGeneral||'').replace(/\n/g,' '),
+    e.duracionSeg||0
+  ]);
+  const csv=[headers,...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);
+  link.download='resultados_examen_final_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(link);link.click();document.body.removeChild(link);
+  toast('CSV exportado','success');
+}
+async function sincronizarTodoFirebase(){
+  if(!FIREBASE_READY){toast('Firebase no configurado','error');return;}
+  const envios=loadSubmissions();
+  if(envios.length===0){toast('Nada que sincronizar','info');return;}
+  let ok=0,fail=0;
+  for(const e of envios){
+    if(e._firebaseId){
+      const res=await actualizarEnvioFirestore(e._firebaseId,{
+        total:e.total,aprobado:e.aprobado,preguntas:e.preguntas||[],
+        comentarioGeneral:e.comentarioGeneral||'',
+        _editadoPorDocente:!!e._editadoPorDocente,_fechaEdicion:e._fechaEdicion||''
+      });
+      if(res.ok)ok++;else fail++;
+    }else{
+      const res=await subirEnvioFirestore(e);
+      if(res.ok){
+        ok++;
+        const l=loadSubmissions();const i=l.findIndex(x=>x._localId===e._localId);
+        if(i>=0){l[i]._firebaseId=res.id;saveSubmissions(l);}
+      }else fail++;
+    }
+  }
+  toast(`Sincronización: ${ok} ok, ${fail} fallidos`,fail?'info':'success');
+  mostrarPanelDocente();
+}
+function borrarTodosEnvios(){
+  if(!confirm('Esto borrará TODOS los envíos guardados en este dispositivo. ¿Continuar?'))return;
+  saveSubmissions([]);
+  toast('Envíos locales borrados','success');
+  DOCENTE_VISTA='list';DOCENTE_ENVIO_ACTUAL=null;
+  mostrarPanelDocente();
+}
+
+/* =========================================================
+   INICIO
+   ========================================================= */
+window.addEventListener('load',()=>{
+  loadState();loadA11y();aplicarA11y();initPreguntasExtras();initFirebase();
+  try{const t=localStorage.getItem('tema');if(t){document.documentElement.setAttribute('data-theme',t);const b=$('btn-dark-mode');if(b)b.textContent=t==='dark'?'☀️ Modo':'🌙 Modo';}}catch(e){}
+  if(EXAMEN.terminado){mostrarResultados();actualizarTimer();}
+  else if(EXAMEN.iniciado){mostrarVistaExamen();iniciarTimer();}
+  else{document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('view-inicio').classList.add('active');}
+  if(EXAMEN.usuario.nombre){
+    const n=$('inp-nombre'),m=$('inp-matricula'),g=$('inp-grupo');
+    if(n&&!n.value)n.value=EXAMEN.usuario.nombre;
+    if(m&&!m.value)m.value=EXAMEN.usuario.matricula;
+    if(g&&!g.value)g.value=EXAMEN.usuario.grupo;
+  }
+});
+window.addEventListener('beforeunload',()=>{saveState();saveA11y();});
+document.addEventListener('keydown',(e)=>{
+  if(e.key==='Escape'){
+    cerrarPaneles();cerrarModal('modal-docente-login');cerrarModal('modal-docente-panel');detenerLectura();
+    if(DOCENTE_VISTA==='detail'){DOCENTE_VISTA='list';DOCENTE_ENVIO_ACTUAL=null;}
+  }
+});
+</script>
+</body>
+</html>
