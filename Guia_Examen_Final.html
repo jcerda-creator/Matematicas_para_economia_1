@@ -1,17 +1,13 @@
 <!DOCTYPE html>
 <!-- ══════════════════════════════════════════════════════════════════
-     GUIA EXAMEN FINAL · MATEMÁTICAS PARA LA ECONOMÍA I · UNII
-     VERSIÓN: v2.2 · panel docente portado del v7.0 (Cálculo Integral):
-     tabla en vivo, revisión por ítem con comentarios al vuelo,
-     calificación oficial autorizada/rechazada (separada de la estimada),
-     modo alternativo con horarios por ejercicio, cierre de examen con
-     auto-envío, evidencias en Google Drive vía Apps Script y reportes.
+     EXAMEN FINAL · MATEMÁTICAS PARA LA ECONOMÍA I · UNII
+     VERSIÓN: v2.3 · 25 ítems (5 por ejercicio) · colección nueva (v2)
      ══════════════════════════════════════════════════════════════════ -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Guía Examen Final · Matemáticas para la Economía I · UNII</title>
+<title>Examen Final · Matemáticas para la Economía I · UNII</title>
 
 <script>
 window.MathJax = {
@@ -370,7 +366,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 <!-- ══════════ LOGIN ══════════ -->
 <div class="login-screen hidden" id="loginScreen">
   <div class="login-card">
-    <h1>GUIA EXAMEN FINAL</h1>
+    <h1>EXAMEN FINAL</h1>
     <div class="sub">Matemáticas para la Economía I · UNII</div>
     <div id="loginForm">
       <div class="form-group"><label>Correo institucional</label><input type="email" id="loginEmail" placeholder="alumno@unii.edu.mx"></div>
@@ -413,7 +409,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
       <div class="brand-block">
         <div class="uni">UNIVERSIDAD INTERNACIONAL DE INNOVACIÓN</div>
         <div class="program">Licenciatura en Ingeniería Financiera</div>
-        <div class="exam">GUÍA EXAMEN FINAL · Matemáticas para la Economía I</div>
+        <div class="exam">EXAMEN FINAL · Matemáticas para la Economía I</div>
       </div>
       <div class="header-tools">
         <div class="timer-box" id="timerBox">
@@ -445,12 +441,12 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
           <div>📚 <strong>Docente:</strong> Dr. J. Adrián Cerda R.</div>
           <div>⏱️ <strong>Duración:</strong> <span id="durDisplay">--</span> min</div>
           <div>💯 <strong>Valor:</strong> 100 puntos</div>
-          <div>📝 <strong>Modalidad:</strong> <span id="modalidadTxt">5 ejercicios · 10 ítems</span></div>
+          <div>📝 <strong>Modalidad:</strong> <span id="modalidadTxt">5 ejercicios · 25 ítems</span></div>
         </div>
       </section>
 
       <div class="instructions">
-        <strong>Instrucciones.</strong> Resuelve en tu cuaderno cada ejercicio, escribe todos los pasos de tu procedimiento. Justifica tu respuesta cuando se solicite. <strong>Al enviar tu examen, tu calificación será estimada. La calificación oficial la determinará tu profesor el Dr. J. Adrián Cerda R. después de revisar tu examen y tus evidencias.</strong> Sube tus procedimientos completos como evidencia (pueden ser PDF o fotos de tu cuaderno, máximo 4 archivos).
+        <strong>Instrucciones.</strong> Resuelve en tu cuaderno cada ejercicio, escribe todos los pasos de tu procedimiento. Justifica tu respuesta cuando se solicite. <strong>Al enviar tu examen, tu calificación será estimada. La calificación oficial la determinará tu profesor el Dr. J. Adrián Cerda R. después de revisar tu examen y tus evidencias.</strong> Sube tus procedimientos completos como evidencia (pueden ser PDF o fotos de tu cuaderno, máximo 5 archivos, uno por ejercicio).
       </div>
 
       <section class="grade-card hidden" id="gradeCard"></section>
@@ -458,7 +454,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
       <div class="progress-strip">
         <div class="label">Progreso:</div>
         <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
-        <div class="progress-stats"><strong id="answeredCount">0</strong>/10 ítems</div>
+        <div class="progress-stats"><strong id="answeredCount">0</strong>/25 ítems</div>
       </div>
 
       <nav class="exercise-nav" id="exerciseNav"></nav>
@@ -466,11 +462,11 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 
       <section class="evidence-card">
         <h2>📎 Evidencia del Procedimiento-Solucionario</h2>
-        <p class="desc">Sube tu procedimiento completo en <strong>PDF</strong> o <strong>imagen</strong>. Máximo <strong>4 archivos</strong>. Usa el botón <strong>Enviar evidencia</strong>. La <strong>×</strong> quita un archivo pendiente; <strong>Cancelar entrega</strong> retira uno ya enviado.</p>
+        <p class="desc">Sube tu procedimiento completo en <strong>PDF</strong> o <strong>imagen</strong>. Máximo <strong>5 archivos</strong>, uno por ejercicio. Usa el botón <strong>Enviar evidencia</strong>. La <strong>×</strong> quita un archivo pendiente; <strong>Cancelar entrega</strong> retira uno ya enviado.</p>
         <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
           <div class="icon">📤</div>
           <div class="text">Arrastra archivos o haz clic para seleccionar</div>
-          <div class="hint">PDF, JPG, PNG · máx. 10 MB por archivo · máx. 4 archivos</div>
+          <div class="hint">PDF, JPG, PNG · máx. 10 MB por archivo · máx. 5 archivos</div>
         </div>
         <input type="file" id="fileInput" class="file-input" multiple accept=".pdf,.jpg,.jpeg,.png">
         <div class="file-list" id="fileList"></div>
@@ -497,7 +493,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
     <!-- ══════ VISTA DOCENTE ══════ -->
     <div id="profView" class="hidden">
       <section class="info-card">
-        <h2>🎓 Panel del Docente · Dr. J. Adrián Cerda R. <span style="font-size:.72rem;font-weight:600;color:var(--muted)">· v2.2</span></h2>
+        <h2>🎓 Panel del Docente · Dr. J. Adrián Cerda R. <span style="font-size:.72rem;font-weight:600;color:var(--muted)">· v2.3</span></h2>
         <div class="prof-tabs">
           <button class="prof-tab active" data-ptab="students" onclick="switchProfTab('students')">👥 Estudiantes</button>
           <button class="prof-tab" data-ptab="config" onclick="switchProfTab('config')">⚙️ Configuración</button>
@@ -544,7 +540,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
           </div>
           <div class="config-section">
             <h3>📁 Evidencias en Drive</h3>
-            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Cada alumno puede enviar hasta 4 archivos. Cierra la recepción cuando termine el examen.</p>
+            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Cada alumno puede enviar hasta 5 archivos (uno por ejercicio). Cierra la recepción cuando termine el examen.</p>
             <div class="config-row">
               <span id="driveStatus" style="font-weight:600">Estado: —</span>
               <button class="btn btn-sm btn-danger" id="btnDriveToggle" onclick="toggleDriveReception()">Cerrar recepción de evidencias</button>
@@ -596,7 +592,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
             <details>
               <summary>Puntaje y validación</summary>
               <ul>
-                <li>5 ejercicios × 20 pts = 100 puntos.</li>
+                <li>5 ejercicios × 5 ítems × 4 pts = 100 puntos (20 pts por ejercicio).</li>
                 <li>Evaluación automática con normalización de expresiones. Los campos con <code>strict</code> comparan la forma exacta.</li>
                 <li>El docente puede decidir cada ítem y fijar el puntaje de cada ejercicio con decimales.</li>
               </ul>
@@ -626,14 +622,14 @@ window.FIREBASE_CONFIG = {
 };
 
 window.EXAM_CONFIG = {
-  examId:                  "mate-economia-unii-final-1",
-  collection:              "examenes_mate_economia_unii",
+  examId:                  "mate-economia-unii-final-2",
+  collection:              "examenes_mate_economia_unii_v2",
   subject:                 "Matemáticas para la Economía I",
   professorEmail:          "d.adrian.cerda@unii.edu.mx",
   claveAlumnos:            "eXamenEco2026",
   dominioAlumnos:          "@unii.edu.mx",
   driveEndpoint:           "https://script.google.com/macros/s/AKfycbynNZQDeQNSOv-osD9DzUHDq8fQphXGnKFZS6WEb95aNhs0PspdRY9kqMWJtxhyaAud/exec",
-  maxArchivos:             4,
+  maxArchivos:             5,
   pdfRequiereAutorizacion: false,
   defaultDurationMinutes:  90,
   minDurationMinutes:      0,
@@ -647,137 +643,285 @@ const EXAM = {
   exercises: [
     {
       id:1, title:"Ejercicio 1 · Propiedades de las funciones", points:20,
-      intro:"Demanda inversa y clasificación de simetrías. Clase 1 (31 oct).",
+      intro:"Inversa de una demanda, simetrías con seno y coseno, periodo y valores exactos. Clase 1 (31 oct).",
       items:[
         {
-          id:"1.1", type:"mc", pts:10, label:"1.1 (Opción múltiple)",
-          prompt:"La función de demanda de un producto es \\(q(p)=200-4p\\), donde \\(q\\) es la cantidad demandada y \\(p\\) el precio unitario. ¿Cuál es su función inversa \\(p(q)\\)?",
+          id:"1.1", type:"mc", pts:4, label:"1.1 (Opción múltiple)",
+          prompt:"La función de demanda de un producto es \\(q(p)=90-2p\\), donde \\(q\\) es la cantidad demandada y \\(p\\) el precio unitario. ¿Cuál es su función inversa \\(p(q)\\)?",
           options:[
-            "\\(p = 200 - 4q\\)",
-            "\\(p = 50 - \\dfrac{q}{4}\\)",
-            "\\(p = 50 + \\dfrac{q}{4}\\)",
-            "\\(p = \\dfrac{q-200}{4}\\)"
+            "\\(p = 90 - 2q\\)",
+            "\\(p = 45 - \\dfrac{q}{2}\\)",
+            "\\(p = 45 + \\dfrac{q}{2}\\)",
+            "\\(p = \\dfrac{q-90}{2}\\)"
           ],
           answer:1,
-          explanation:"Despejamos \\(p\\): \\(4p = 200 - q \\Rightarrow p = 50 - \\dfrac{q}{4}\\). La correcta es la opción b)."
+          explanation:"Despejamos \\(p\\): \\(2p = 90 - q \\Rightarrow p = 45 - \\dfrac{q}{2}\\). La correcta es la opción b)."
         },
         {
-          id:"1.2", type:"mat", pts:10, label:"1.2 (Emparejamiento)",
+          id:"1.2", type:"mat", pts:4, label:"1.2 (Emparejamiento)",
           prompt:"Empareja cada función con la propiedad de simetría que le corresponde:",
           left:[
-            {key:"x2", label:"\\(f(x) = x^{2}\\)"},
-            {key:"x3", label:"\\(f(x) = x^{3}\\)"},
-            {key:"cs", label:"\\(f(x) = \\cos(x)\\)"},
-            {key:"sn", label:"\\(f(x) = \\operatorname{sen}(x)\\)"}
+            {key:"x4", label:"\\(f(x) = x^{4}\\)"},
+            {key:"x5", label:"\\(f(x) = x^{5}\\)"},
+            {key:"sn", label:"\\(f(x) = \\operatorname{sen}(x)\\)"},
+            {key:"cs", label:"\\(f(x) = \\cos(x)\\)"}
           ],
           right:[
             {key:"imp", label:"Impar"},
             {key:"par", label:"Par"}
           ],
-          answer:{x2:"par", x3:"imp", cs:"par", sn:"imp"},
-          explanation:"Par: \\(f(-x)=f(x)\\) → \\(x^{2}\\) y \\(\\cos(x)\\). Impar: \\(f(-x)=-f(x)\\) → \\(x^{3}\\) y \\(\\operatorname{sen}(x)\\)."
+          answer:{x4:"par", x5:"imp", sn:"imp", cs:"par"},
+          explanation:"Par: \\(f(-x)=f(x)\\) → \\(x^{4}\\) y \\(\\cos(x)\\). Impar: \\(f(-x)=-f(x)\\) → \\(x^{5}\\) y \\(\\operatorname{sen}(x)\\)."
+        },
+        {
+          id:"1.3", type:"tf", pts:4, label:"1.3 (Verdadero o falso)",
+          prompt:"La función \\(f(x)=x\\,\\operatorname{sen}(x)\\) es par.",
+          answer:true,
+          explanation:"\\(f(-x)=(-x)\\operatorname{sen}(-x)=(-x)(-\\operatorname{sen}x)=x\\operatorname{sen}x=f(x)\\). Es par, luego la afirmación es verdadera."
+        },
+        {
+          id:"1.4", type:"fb", pts:4, label:"1.4 (Completar)",
+          prompt:"Valores exactos de funciones trigonométricas:<br>\\(\\operatorname{sen}\\!\\left(\\dfrac{\\pi}{6}\\right)=\\) [blank:s]<br>\\(\\cos\\!\\left(\\dfrac{\\pi}{3}\\right)=\\) [blank:c]",
+          blanks:[
+            {key:"s", placeholder:"seno", accept:["1/2","0.5","0,5"]},
+            {key:"c", placeholder:"coseno", accept:["1/2","0.5","0,5"]}
+          ],
+          explanation:"\\(\\operatorname{sen}(\\pi/6)=\\dfrac{1}{2}\\) y \\(\\cos(\\pi/3)=\\dfrac{1}{2}\\). Conviene memorizar los valores de \\(0\\), \\(\\pi/6\\), \\(\\pi/4\\), \\(\\pi/3\\) y \\(\\pi/2\\)."
+        },
+        {
+          id:"1.5", type:"fs", pts:4, label:"1.5 (Periodo)",
+          prompt:"Calcula el periodo fundamental de \\(f(x)=\\operatorname{sen}(3x)\\).",
+          displayMath:"T = [blank]",
+          accept:["2π/3","2pi/3"],
+          explanation:"Para \\(\\operatorname{sen}(bx)\\) el periodo es \\(T=\\dfrac{2\\pi}{|b|}\\). Con \\(b=3\\), \\(T=\\dfrac{2\\pi}{3}\\)."
         }
       ]
     },
     {
       id:2, title:"Ejercicio 2 · Continuidad y límites", points:20,
-      intro:"Cálculo de límite con factorización y ordenamiento de pasos. Clase 2 (7 nov).",
+      intro:"Límites por factorización, límites notables con seno, límites al infinito y continuidad. Clase 2 (7 nov).",
       items:[
         {
-          id:"2.1", type:"fb", pts:10, label:"2.1 (Completar)",
-          prompt:"Calcula \\(\\displaystyle\\lim_{x\\to 3}\\dfrac{x^{2}-9}{x-3}\\).<br>Al factorizar el numerador se obtiene [blank:fac].<br>Al simplificar y evaluar en \\(x=3\\), el límite es [blank:lim].",
+          id:"2.1", type:"fb", pts:4, label:"2.1 (Completar)",
+          prompt:"Calcula \\(\\displaystyle\\lim_{x\\to 2}\\dfrac{x^{2}-4}{x-2}\\).<br>Al factorizar el numerador se obtiene [blank:fac].<br>Al simplificar y evaluar en \\(x=2\\), el límite es [blank:lim].",
           blanks:[
-            {key:"fac", placeholder:"factorización", strict:true, accept:["(x-3)(x+3)","(x+3)(x-3)"]},
-            {key:"lim", placeholder:"valor", accept:["6"]}
+            {key:"fac", placeholder:"factorización", strict:true, accept:["(x-2)(x+2)","(x+2)(x-2)"]},
+            {key:"lim", placeholder:"valor", accept:["4"]}
           ],
-          explanation:"\\(x^{2}-9=(x-3)(x+3)\\). Al simplificar con \\(x-3\\), queda \\(x+3\\), que en \\(x=3\\) vale \\(6\\)."
+          explanation:"\\(x^{2}-4=(x-2)(x+2)\\). Al simplificar con \\(x-2\\), queda \\(x+2\\), que en \\(x=2\\) vale \\(4\\)."
         },
         {
-          id:"2.2", type:"ord", pts:10, label:"2.2 (Ordenar pasos)",
-          prompt:"Ordena los pasos a seguir (1-4) para calcular el límite anterior:",
+          id:"2.2", type:"ord", pts:4, label:"2.2 (Ordenar pasos)",
+          prompt:"Ordena los pasos a seguir (1-4) para calcular el límite de la pregunta 2.1:",
           steps:[
-            "Detectar la indeterminación 0/0 al sustituir.",
-            "Factorizar el numerador.",
             "Simplificar el factor común.",
-            "Sustituir y obtener el valor del límite."
+            "Sustituir x = 2 y obtener el valor del límite.",
+            "Detectar la indeterminación 0/0 al sustituir.",
+            "Factorizar el numerador."
           ],
-          answer:[1,2,3,4],
+          answer:[3,4,1,2],
           explanation:"Secuencia: 1) detectar 0/0; 2) factorizar; 3) simplificar; 4) sustituir y concluir."
+        },
+        {
+          id:"2.3", type:"mc", pts:4, label:"2.3 (Opción múltiple)",
+          prompt:"Calcula \\(\\displaystyle\\lim_{x\\to 0}\\dfrac{\\operatorname{sen}(3x)}{x}\\).",
+          options:[
+            "\\(0\\)",
+            "\\(1\\)",
+            "\\(3\\)",
+            "\\(\\dfrac{1}{3}\\)"
+          ],
+          answer:2,
+          explanation:"\\(\\dfrac{\\operatorname{sen}(3x)}{x}=3\\cdot\\dfrac{\\operatorname{sen}(3x)}{3x}\\). Como \\(\\dfrac{\\operatorname{sen}(u)}{u}\\to 1\\) cuando \\(u\\to 0\\), el límite es \\(3\\cdot 1=3\\)."
+        },
+        {
+          id:"2.4", type:"mc", pts:4, label:"2.4 (Opción múltiple)",
+          prompt:"Calcula \\(\\displaystyle\\lim_{x\\to\\infty}\\dfrac{3x^{2}+1}{x^{2}-5}\\).",
+          options:[
+            "\\(0\\)",
+            "\\(3\\)",
+            "\\(\\infty\\)",
+            "\\(\\dfrac{1}{3}\\)"
+          ],
+          answer:1,
+          explanation:"Dividimos numerador y denominador entre \\(x^{2}\\): \\(\\dfrac{3+1/x^{2}}{1-5/x^{2}}\\to\\dfrac{3}{1}=3\\)."
+        },
+        {
+          id:"2.5", type:"fs", pts:4, label:"2.5 (Continuidad)",
+          prompt:"Sea \\(f(x)=\\dfrac{x^{2}-4}{x-2}\\) para \\(x\\neq 2\\). Para que \\(f\\) sea continua en \\(x=2\\), debe definirse \\(f(2)\\) igual al límite calculado en 2.1.",
+          displayMath:"f(2) = [blank]",
+          accept:["4"],
+          explanation:"La continuidad en \\(x=2\\) exige \\(f(2)=\\lim_{x\\to 2}f(x)=4\\)."
         }
       ]
     },
     {
       id:3, title:"Ejercicio 3 · Derivadas", points:20,
-      intro:"Regla del producto y optimización de la utilidad. Clase 3 (14 nov).",
+      intro:"Regla del producto, regla del cociente, derivadas trigonométricas y optimización. Clase 3 (14 nov).",
       items:[
         {
-          id:"3.1", type:"mc", pts:10, label:"3.1 (Opción múltiple)",
-          prompt:"Deriva \\(f(x) = (2x+1)(x^{2}-3)\\) utilizando la regla del producto. ¿Cuál es \\(f'(x)\\)?",
+          id:"3.1", type:"mc", pts:4, label:"3.1 (Opción múltiple)",
+          prompt:"Deriva \\(f(x) = (3x-2)(x^{2}+1)\\) utilizando la regla del producto. ¿Cuál es \\(f'(x)\\)?",
           options:[
-            "\\(6x^{2}+2x-6\\)",
-            "\\(2x^{2}+2x-6\\)",
-            "\\(6x^{2}+2x+6\\)",
-            "\\(4x^{2}+2x-6\\)"
+            "\\(9x^{2}-4x+3\\)",
+            "\\(3x^{2}-4x+3\\)",
+            "\\(9x^{2}+4x-3\\)",
+            "\\(6x^{2}-4x+3\\)"
           ],
           answer:0,
-          explanation:"\\(f'=2(x^{2}-3)+(2x+1)(2x)=2x^{2}-6+4x^{2}+2x=6x^{2}+2x-6\\)."
+          explanation:"\\(f'=3(x^{2}+1)+(3x-2)(2x)=3x^{2}+3+6x^{2}-4x=9x^{2}-4x+3\\)."
         },
         {
-          id:"3.2", type:"fs", pts:10, label:"3.2 (Punto crítico)",
-          prompt:"Para maximizar la utilidad \\(\\Pi(q) = -q^{2}+80q-100\\) se resuelve \\(\\Pi'(q)=0\\).",
-          displayMath:"\\Pi(q) = -q^{2}+80q-100 \\;\\Rightarrow\\; q^{*} = [blank].",
-          accept:["40"],
-          explanation:"\\(\\Pi'(q)=-2q+80=0\\Rightarrow q^{*}=40\\). Se verifica máximo con \\(\\Pi''=-2<0\\)."
+          id:"3.2", type:"mc", pts:4, label:"3.2 (Regla del cociente)",
+          prompt:"Aplica la regla del cociente \\(\\left(\\dfrac{f}{g}\\right)'=\\dfrac{f'g-fg'}{g^{2}}\\) a \\(h(x)=\\dfrac{x^{2}}{x+1}\\). ¿Cuál es \\(h'(x)\\)?",
+          options:[
+            "\\(\\dfrac{x^{2}+2x}{(x+1)^{2}}\\)",
+            "\\(\\dfrac{2x}{(x+1)^{2}}\\)",
+            "\\(\\dfrac{x^{2}-2x}{(x+1)^{2}}\\)",
+            "\\(\\dfrac{x^{2}+2x}{x+1}\\)"
+          ],
+          answer:0,
+          explanation:"\\(f=x^{2}\\), \\(g=x+1\\): \\(h'=\\dfrac{2x(x+1)-x^{2}\\cdot 1}{(x+1)^{2}}=\\dfrac{x^{2}+2x}{(x+1)^{2}}\\)."
+        },
+        {
+          id:"3.3", type:"fb", pts:4, label:"3.3 (Completar)",
+          prompt:"Deriva las funciones trigonométricas básicas:<br>\\(\\dfrac{d}{dx}[\\operatorname{sen}(x)]=\\) [blank:a]<br>\\(\\dfrac{d}{dx}[\\cos(x)]=\\) [blank:b]",
+          blanks:[
+            {key:"a", placeholder:"derivada del seno", accept:["cos(x)","cosx","cos x"]},
+            {key:"b", placeholder:"derivada del coseno", accept:["-sen(x)","-senx","-sen x","-sin(x)","−sen(x)"]}
+          ],
+          explanation:"\\((\\operatorname{sen}x)'=\\cos x\\) y \\((\\cos x)'=-\\operatorname{sen}x\\)."
+        },
+        {
+          id:"3.4", type:"fs", pts:4, label:"3.4 (Máximo local)",
+          prompt:"Para \\(f(x)=x^{3}-6x^{2}+9x\\) resuelve \\(f'(x)=0\\) y usa la segunda derivada \\(f''(x)=6x-12\\) para identificar el punto crítico que es máximo local.",
+          displayMath:"x_{\\max} = [blank]",
+          accept:["1"],
+          explanation:"\\(f'(x)=3x^{2}-12x+9=3(x-1)(x-3)=0\\Rightarrow x=1,\\,3\\). \\(f''(1)=-6<0\\) (máximo) y \\(f''(3)=6>0\\) (mínimo)."
+        },
+        {
+          id:"3.5", type:"mc", pts:4, label:"3.5 (Opción múltiple)",
+          prompt:"Calcula la derivada de \\(f(x)=x\\,e^{x}\\).",
+          options:[
+            "\\(x\\,e^{x}\\)",
+            "\\((x+1)\\,e^{x}\\)",
+            "\\(e^{x}\\)",
+            "\\(x^{2}e^{x}\\)"
+          ],
+          answer:1,
+          explanation:"Regla del producto: \\(f'=1\\cdot e^{x}+x\\,e^{x}=(x+1)e^{x}\\)."
         }
       ]
     },
     {
       id:4, title:"Ejercicio 4 · Regla de la cadena, exponenciales, logaritmos y elasticidad", points:20,
-      intro:"Derivada de la exponencial compuesta y elasticidad precio. Clase 4 (21 nov).",
+      intro:"Regla de la cadena con seno y logaritmo, exponenciales de base distinta y elasticidad precio. Clase 4 (21 nov).",
       items:[
         {
-          id:"4.1", type:"mc", pts:10, label:"4.1 (Opción múltiple)",
-          prompt:"Aplicando la regla de la cadena, calcula la derivada de \\(f(x) = e^{3x^{2}}\\).",
+          id:"4.1", type:"mc", pts:4, label:"4.1 (Opción múltiple)",
+          prompt:"Aplicando la regla de la cadena, calcula la derivada de \\(f(x) = \\operatorname{sen}(3x^{2})\\).",
           options:[
-            "\\(6x\\cdot e^{3x^{2}}\\)",
-            "\\(3x^{2}\\cdot e^{3x^{2}}\\)",
-            "\\(6x\\cdot e^{6x}\\)",
-            "\\(e^{3x^{2}}\\)"
+            "\\(6x\\cos(3x^{2})\\)",
+            "\\(3x^{2}\\cos(3x^{2})\\)",
+            "\\(6x\\operatorname{sen}(3x^{2})\\)",
+            "\\(\\cos(6x)\\)"
           ],
           answer:0,
-          explanation:"\\((e^{u})'=e^{u}\\cdot u'\\). Con \\(u=3x^{2}\\), \\(u'=6x\\), luego \\(f'(x)=6x\\cdot e^{3x^{2}}\\)."
+          explanation:"\\([\\operatorname{sen}(u)]'=\\cos(u)\\,u'\\). Con \\(u=3x^{2}\\), \\(u'=6x\\), luego \\(f'(x)=6x\\cos(3x^{2})\\)."
         },
         {
-          id:"4.2", type:"fb", pts:10, label:"4.2 (Completar)",
-          prompt:"Dada la demanda \\(q(p)=200-4p\\), calcula la elasticidad precio en \\(p=20\\).<br>\\(q(20)=\\) [blank:q].<br>\\(q'(p)=\\) [blank:der].<br>\\(\\varepsilon_{p}(20)=\\) [blank:eps].",
+          id:"4.2", type:"fb", pts:4, label:"4.2 (Completar)",
+          prompt:"Dada la demanda \\(q(p)=300-5p\\), calcula la elasticidad precio en \\(p=20\\).<br>\\(q(20)=\\) [blank:q].<br>\\(q'(p)=\\) [blank:der].<br>\\(\\varepsilon_{p}(20)=\\) [blank:eps].",
           blanks:[
-            {key:"q", placeholder:"q(20)", accept:["120"]},
-            {key:"der", placeholder:"q'(p)", accept:["-4","−4"]},
-            {key:"eps", placeholder:"elasticidad", accept:["-2/3","-0.67","-0.6667","-0,67"]}
+            {key:"q", placeholder:"q(20)", accept:["200"]},
+            {key:"der", placeholder:"q'(p)", accept:["-5","−5"]},
+            {key:"eps", placeholder:"elasticidad", accept:["-1/2","-0.5","-0,5","−1/2"]}
           ],
-          explanation:"\\(q(20)=200-80=120\\). \\(q'(p)=-4\\). \\(\\varepsilon_{p}=\\dfrac{p}{q}\\cdot q'=\\dfrac{20}{120}\\cdot(-4)=-\\dfrac{2}{3}\\approx -0.67\\)."
+          explanation:"\\(q(20)=300-100=200\\). \\(q'(p)=-5\\). \\(\\varepsilon_{p}=\\dfrac{p}{q}\\cdot q'=\\dfrac{20}{200}\\cdot(-5)=-\\dfrac{1}{2}=-0.5\\)."
+        },
+        {
+          id:"4.3", type:"mc", pts:4, label:"4.3 (Logaritmo)",
+          prompt:"Aplicando la regla de la cadena, calcula la derivada de \\(f(x) = \\ln(4x^{2}+1)\\).",
+          options:[
+            "\\(\\dfrac{8x}{4x^{2}+1}\\)",
+            "\\(\\dfrac{4x}{4x^{2}+1}\\)",
+            "\\(\\dfrac{1}{8x}\\)",
+            "\\(\\dfrac{8x}{\\ln(4x^{2}+1)}\\)"
+          ],
+          answer:0,
+          explanation:"\\((\\ln u)'=\\dfrac{u'}{u}\\). Con \\(u=4x^{2}+1\\), \\(u'=8x\\), luego \\(f'(x)=\\dfrac{8x}{4x^{2}+1}\\)."
+        },
+        {
+          id:"4.4", type:"mc", pts:4, label:"4.4 (Exponencial de otra base)",
+          prompt:"Calcula la derivada de \\(f(x)=5^{x}\\).",
+          options:[
+            "\\(5^{x}\\ln 5\\)",
+            "\\(x\\,5^{x-1}\\)",
+            "\\(5^{x}\\)",
+            "\\(\\dfrac{\\ln 5}{x}\\)"
+          ],
+          answer:0,
+          explanation:"Para \\(a^{x}\\) con \\(a>0\\): \\((a^{x})'=a^{x}\\ln a\\). Con \\(a=5\\), \\(f'(x)=5^{x}\\ln 5\\)."
+        },
+        {
+          id:"4.5", type:"fs", pts:4, label:"4.5 (Derivada en un punto)",
+          prompt:"Calcula la derivada de \\(f(x)=e^{-2x}\\) y evalúala en \\(x=0\\).",
+          displayMath:"f'(0) = [blank]",
+          accept:["-2","−2"],
+          explanation:"\\(f'(x)=-2e^{-2x}\\). En \\(x=0\\): \\(f'(0)=-2e^{0}=-2\\)."
         }
       ]
     },
     {
       id:5, title:"Ejercicio 5 · Integración", points:20,
-      intro:"Integral indefinida y costo total a partir del costo marginal. Clase 5 (28 nov).",
+      intro:"Integral de potencias, sustitución (u-sustitución) e integral definida; costo total a partir del costo marginal. Clase 5 (28 nov).",
       items:[
         {
-          id:"5.1", type:"fs", pts:10, label:"5.1 (Encontrar la primitiva)",
+          id:"5.1", type:"fs", pts:4, label:"5.1 (Encontrar la primitiva)",
           prompt:"Calcula la integral indefinida (sin incluir la constante \\(C\\)):",
-          displayMath:"\\int (3x^{2}+2x)\\,dx = [blank] + C.",
-          accept:["x^3+x^2","x^{3}+x^{2}","x³+x²","x3+x2","x^3 + x^2"],
-          explanation:"\\(\\int 3x^{2}\\,dx=x^{3}\\), \\(\\int 2x\\,dx=x^{2}\\), por lo que el resultado es \\(x^{3}+x^{2}+C\\)."
+          displayMath:"\\int (6x^{2}+4x)\\,dx = [blank] + C.",
+          accept:["2x^3+2x^2","2x^{3}+2x^{2}","2x³+2x²","2x3+2x2"],
+          explanation:"\\(\\int 6x^{2}\\,dx=2x^{3}\\), \\(\\int 4x\\,dx=2x^{2}\\), por lo que el resultado es \\(2x^{3}+2x^{2}+C\\)."
         },
         {
-          id:"5.2", type:"fb", pts:10, label:"5.2 (Completar)",
-          prompt:"Si \\(C'(q)=3q^{2}+4q\\) y \\(C(0)=500\\), entonces \\(C(q)=\\) [blank:prim] \\(+500\\). El costo de producir \\(10\\) unidades es \\(C(10)=\\) [blank:val].",
+          id:"5.2", type:"fb", pts:4, label:"5.2 (Costo total)",
+          prompt:"Si \\(C'(q)=6q^{2}+2q\\) y \\(C(0)=400\\), entonces \\(C(q)=\\) [blank:prim] \\(+400\\). El costo de producir \\(5\\) unidades es \\(C(5)=\\) [blank:val].",
           blanks:[
-            {key:"prim", placeholder:"primitiva", accept:["q^3+2q^2","q^{3}+2q^{2}","q³+2q²","q3+2q2"]},
-            {key:"val", placeholder:"valor", accept:["1700"]}
+            {key:"prim", placeholder:"primitiva", accept:["2q^3+q^2","2q^{3}+q^{2}","2q³+q²","2q3+q2"]},
+            {key:"val", placeholder:"valor", accept:["675"]}
           ],
-          explanation:"\\(\\int(3q^{2}+4q)\\,dq=q^{3}+2q^{2}+C\\). Con \\(C(0)=500\\), \\(C(q)=q^{3}+2q^{2}+500\\). \\(C(10)=1000+200+500=1700\\)."
+          explanation:"\\(\\int(6q^{2}+2q)\\,dq=2q^{3}+q^{2}+C\\). Con \\(C(0)=400\\), \\(C(q)=2q^{3}+q^{2}+400\\). \\(C(5)=250+25+400=675\\)."
+        },
+        {
+          id:"5.3", type:"mc", pts:4, label:"5.3 (Sustitución)",
+          prompt:"Calcula \\(\\displaystyle\\int 2x\\cos(x^{2})\\,dx\\) usando la sustitución \\(u=x^{2}\\).",
+          options:[
+            "\\(\\operatorname{sen}(x^{2})+C\\)",
+            "\\(x^{2}\\operatorname{sen}(x)+C\\)",
+            "\\(2\\operatorname{sen}(x^{2})+C\\)",
+            "\\(\\cos(x^{2})+C\\)"
+          ],
+          answer:0,
+          explanation:"Con \\(u=x^{2}\\), \\(du=2x\\,dx\\): \\(\\int\\cos(u)\\,du=\\operatorname{sen}(u)+C=\\operatorname{sen}(x^{2})+C\\)."
+        },
+        {
+          id:"5.4", type:"fs", pts:4, label:"5.4 (Sustitución)",
+          prompt:"Calcula \\(\\displaystyle\\int x\\,e^{x^{2}}\\,dx\\) con la sustitución \\(u=x^{2}\\). Escribe el resultado sin la constante \\(C\\).",
+          displayMath:"\\int x\\,e^{x^{2}}\\,dx = [blank] + C",
+          accept:["\\frac{1}{2}e^{x^{2}}","e^{x^{2}}/2","(1/2)e^{x^{2}}","0.5e^{x^{2}}","1/2 e^{x^{2}}"],
+          explanation:"Con \\(u=x^{2}\\), \\(du=2x\\,dx\\), así \\(\\int x\\,e^{x^{2}}dx=\\dfrac{1}{2}\\int e^{u}du=\\dfrac{1}{2}e^{x^{2}}+C\\)."
+        },
+        {
+          id:"5.5", type:"mc", pts:4, label:"5.5 (Integral definida)",
+          prompt:"Calcula la integral definida \\(\\displaystyle\\int_{0}^{2} 3x^{2}\\,dx\\).",
+          options:[
+            "\\(4\\)",
+            "\\(6\\)",
+            "\\(8\\)",
+            "\\(12\\)"
+          ],
+          answer:2,
+          explanation:"\\(\\displaystyle\\int_{0}^{2}3x^{2}\\,dx=\\left[x^{3}\\right]_{0}^{2}=8-0=8\\)."
         }
       ]
     }
@@ -1768,13 +1912,14 @@ function openReference(){
         <li>Lineal: \\(y = mx+b\\)</li>
         <li>Inversa: despejar \\(x\\) y renombrar \\(y\\).</li>
         <li>Par: \\(f(-x)=f(x)\\); Impar: \\(f(-x)=-f(x)\\).</li>
-        <li>Periódica: \\(f(t+T)=f(t)\\).</li>
+        <li>Periódica: \\(f(t+T)=f(t)\\). Para \\(\\operatorname{sen}(bx)\\) y \\(\\cos(bx)\\): \\(T=\\dfrac{2\\pi}{|b|}\\).</li>
       </ul>
     </div>
     <div class="results-section">
       <h3>Clase 2 · Límites y continuidad</h3>
       <ul style="font-size:.9rem;padding-left:18px;line-height:1.8">
         <li>\\(\\lim_{x\\to a}\\dfrac{P(x)}{Q(x)}\\) con \\(P(a)=Q(a)=0\\): factorizar y simplificar.</li>
+        <li>Límite notable: \\(\\displaystyle\\lim_{u\\to 0}\\dfrac{\\operatorname{sen}u}{u}=1\\).</li>
         <li>Continua en \\(a\\): 1) \\(f(a)\\) existe, 2) límite existe, 3) \\(\\lim = f(a)\\).</li>
         <li>Asíntota horizontal: \\(\\lim_{x\\to\\pm\\infty}f(x)=L\\).</li>
       </ul>
@@ -1785,6 +1930,7 @@ function openReference(){
         <li>Potencia: \\((x^{n})'=nx^{n-1}\\).</li>
         <li>Producto: \\((fg)' = f'g + fg'\\).</li>
         <li>Cociente: \\(\\left(\\dfrac{f}{g}\\right)' = \\dfrac{f'g - fg'}{g^{2}}\\).</li>
+        <li>\\((\\operatorname{sen}x)'=\\cos x\\), \\((\\cos x)'=-\\operatorname{sen}x\\).</li>
         <li>Máximo/mínimo: resolver \\(f'(x)=0\\), verificar con \\(f''\\).</li>
       </ul>
     </div>
@@ -1792,7 +1938,7 @@ function openReference(){
       <h3>Clase 4 · Cadena, exp/log, elasticidad</h3>
       <ul style="font-size:.9rem;padding-left:18px;line-height:1.8">
         <li>Cadena: \\([f(g(x))]' = f'(g(x))\\cdot g'(x)\\).</li>
-        <li>\\((e^{u})'=e^{u}\\cdot u'\\); \\((\\ln u)' = \\dfrac{u'}{u}\\).</li>
+        <li>\\((e^{u})'=e^{u}\\cdot u'\\); \\((a^{x})'=a^{x}\\ln a\\); \\((\\ln u)' = \\dfrac{u'}{u}\\).</li>
         <li>Elasticidad: \\(\\varepsilon_{p} = \\dfrac{p}{q}\\cdot q'(p)\\).</li>
         <li>Concavidad: \\(f''>0\\) arriba; \\(f''<0\\) abajo.</li>
       </ul>
@@ -1801,6 +1947,7 @@ function openReference(){
       <h3>Clase 5 · Integración</h3>
       <ul style="font-size:.9rem;padding-left:18px;line-height:1.8">
         <li>Potencia: \\(\\displaystyle\\int x^{n}\\,dx=\\dfrac{x^{n+1}}{n+1}+C\\).</li>
+        <li>Sustitución: si \\(u=g(x)\\), \\(\\displaystyle\\int f(g(x))g'(x)\\,dx=\\int f(u)\\,du\\).</li>
         <li>TFC: \\(\\displaystyle\\int_{a}^{b}f(x)\\,dx=F(b)-F(a)\\).</li>
         <li>Área entre curvas: \\(\\displaystyle\\int_{a}^{b}(f-g)\\,dx\\).</li>
       </ul>
