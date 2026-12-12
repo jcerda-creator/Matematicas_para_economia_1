@@ -1,7 +1,11 @@
 <!DOCTYPE html>
 <!-- ══════════════════════════════════════════════════════════════════
      EXAMEN FINAL · MATEMÁTICAS PARA LA ECONOMÍA I · UNII
-     VERSIÓN: v1.0 · arquitectura paralela a Cálculo Integral v7.0
+     VERSIÓN: v2.2 · panel docente portado del v7.0 (Cálculo Integral):
+     tabla en vivo, revisión por ítem con comentarios al vuelo,
+     calificación oficial autorizada/rechazada (separada de la estimada),
+     modo alternativo con horarios por ejercicio, cierre de examen con
+     auto-envío, evidencias en Google Drive vía Apps Script y reportes.
      ══════════════════════════════════════════════════════════════════ -->
 <html lang="es">
 <head>
@@ -22,7 +26,6 @@ window.MathJax = {
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
 
 <style>
 :root{
@@ -85,7 +88,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .instructions{background:linear-gradient(135deg,#fff 0%,#f8fafc 100%);border-left:4px solid var(--institucional);padding:14px 18px;border-radius:6px;margin-bottom:20px;font-size:.9rem;color:#34495e;box-shadow:var(--shadow)}
 .instructions strong{color:var(--institucional)}
 
-/* ───── TARJETA DE CALIFICACIÓN ───── */
+/* ───── TARJETA DE CALIFICACIÓN (alumno) ───── */
 .grade-card{background:#fff;border-radius:12px;padding:20px 24px;box-shadow:var(--shadow);margin-bottom:18px;border-left:5px solid var(--warning)}
 .grade-card.final{border-left-color:var(--success)}
 .grade-card.rechazado{border-left-color:var(--danger)}
@@ -104,7 +107,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .exercise-nav button.active .nav-num{background:rgba(255,255,255,.2);color:#fff}
 .exercise-nav .nav-status{margin-left:auto;font-size:.7rem;opacity:.7}
 
-/* ───── BARRA DE PROGRESO ───── */
+/* ───── PROGRESO ───── */
 .progress-strip{background:#fff;border-radius:10px;padding:12px 16px;margin-bottom:18px;box-shadow:var(--shadow);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .progress-strip .label{font-size:.85rem;color:var(--muted);font-weight:500}
 .progress-bar-wrap{flex:1;min-width:200px;background:var(--fondoclaro);height:8px;border-radius:4px;overflow:hidden}
@@ -142,6 +145,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .option.disabled{cursor:default;opacity:.85}
 
 /* ───── V / F ───── */
+.tf-options .btn{background:#fff;color:var(--text);border:1.5px solid var(--lineas)}
 .tf-options button.tf-sel{background:#5f6b7a;color:#fff;border-color:#5f6b7a}
 
 /* ───── BLANKS ───── */
@@ -181,14 +185,6 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .explanation .label{font-weight:600;color:var(--warning);text-transform:uppercase;font-size:.72rem;letter-spacing:.5px;margin-bottom:4px;display:block}
 @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 
-/* ───── VIZ ───── */
-.viz-card{background:var(--fondoclaro);border-radius:8px;padding:14px;margin:12px 0;border:1px solid var(--lineas)}
-.viz-card h4{font-size:.85rem;color:var(--institucional);font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
-.viz-card canvas{display:block;margin:0 auto;background:#fff;border-radius:4px;max-width:100%}
-.viz-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:.82rem;color:var(--muted)}
-.viz-controls button{padding:5px 12px;background:#fff;border:1px solid var(--lineas);border-radius:4px;cursor:pointer;font-family:inherit;font-size:.8rem}
-.viz-controls button:hover{border-color:var(--institucional);color:var(--institucional)}
-
 /* ───── EVIDENCIAS ───── */
 .evidence-card{background:#fff;border-radius:12px;padding:24px 26px;box-shadow:var(--shadow);margin-bottom:18px;border-top:3px solid var(--curvados)}
 .evidence-card h2{font-size:1rem;color:var(--curvados);font-weight:600;margin-bottom:6px}
@@ -212,6 +208,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .file-item .cancel-ev:hover{background:rgba(192,57,43,.1)}
 .files-count{font-size:.82rem;color:var(--muted);margin-top:8px}
 .evidence-note{background:#fff3cd;border-left:4px solid var(--warning);padding:10px 14px;border-radius:4px;font-size:.82rem;color:#856404;margin-top:12px}
+.evidence-note.hidden{display:none}
 
 /* ───── BARRA DE ENVÍO ───── */
 .submit-bar{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(234,239,245,0) 0%,var(--bg) 30%);padding:14px 0 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -250,9 +247,6 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .score-display{text-align:center;padding:24px;background:linear-gradient(135deg,var(--fondoclaro),#fff);border-radius:10px;margin-bottom:20px;border:1px solid var(--lineas)}
 .score-display .big-score{font-size:3.2rem;font-weight:800;color:var(--institucional);font-variant-numeric:tabular-nums;line-height:1}
 .score-display .max-score{font-size:1.4rem;color:var(--muted)}
-.score-display .grade-label{display:inline-block;margin-top:10px;padding:5px 16px;background:var(--institucional);color:#fff;border-radius:14px;font-size:.82rem;font-weight:600;text-transform:uppercase}
-.score-display .grade-label.approved{background:var(--success)}
-.score-display .grade-label.failed{background:var(--danger)}
 .score-display .status{margin-top:12px;font-size:.85rem;color:var(--muted)}
 .score-breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:20px}
 .breakdown-card{background:var(--fondoclaro);padding:12px 14px;border-radius:8px;border-left:3px solid var(--institucional)}
@@ -265,7 +259,6 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .results-section .item-review:last-child{border-bottom:none}
 .results-section .item-review .ok{color:var(--success);font-weight:600}
 .results-section .item-review .bad{color:var(--danger);font-weight:600}
-.results-section .item-review .pend{color:var(--warning);font-weight:600}
 
 /* ───── PANEL DOCENTE ───── */
 .prof-tabs{display:flex;gap:4px;border-bottom:2px solid var(--lineas);margin-bottom:18px;flex-wrap:wrap}
@@ -276,7 +269,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .prof-tab-content.active{display:block;animation:fadeIn .3s}
 
 .stud-table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:12px}
-.stud-table th,.stud-table td{border:1px solid var(--lineas);padding:8px 10px;text-align:left}
+.stud-table th,.stud-table td{border:1px solid var(--lineas);padding:8px 10px;text-align:left;vertical-align:middle}
 .stud-table th{background:var(--institucional);color:#fff;font-weight:600;position:sticky;top:0}
 .stud-table tr:hover{background:var(--fondoclaro)}
 .stud-table .status-pend{color:var(--warning);font-weight:600}
@@ -292,6 +285,15 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .config-row input:focus{outline:none;border-color:var(--institucional)}
 .dur-slider{width:100%;max-width:400px}
 .dur-display{font-size:1.4rem;font-weight:700;color:var(--institucional);font-variant-numeric:tabular-nums}
+.min-input{width:64px;padding:4px 6px}
+.estado-chip{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:10px;background:#eef2f7;border:1px solid var(--lineas);color:var(--institucional);white-space:normal}
+.badge-alt{display:inline-block;background:var(--curvauno);color:#fff;padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:600}
+.alt-card{background:#fff;border:1px solid var(--lineas);border-radius:8px;padding:12px 14px;margin:10px 0}
+.alt-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--lineas);flex-wrap:wrap}
+.alt-ej-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.alt-ej-table th,.alt-ej-table td{padding:5px 6px;text-align:left;border-bottom:1px solid #eef1f5}
+.alt-ej-table th{background:var(--fondoclaro);font-weight:600;color:var(--institucional)}
+.alt-ej-table input{padding:5px 8px;border:1px solid var(--lineas);border-radius:5px;font-family:inherit;font-size:.82rem;width:100%}
 
 .report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}
 .report-card{background:#fff;padding:16px;border-radius:8px;border-left:4px solid var(--curvauno);box-shadow:var(--shadow)}
@@ -299,26 +301,36 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .report-card .stat{font-size:2rem;font-weight:700;color:var(--institucional)}
 .report-card .desc{font-size:.78rem;color:var(--muted)}
 
-/* ───── REVISIÓN DEL DOCENTE (per-item) ───── */
+/* ───── REVISIÓN DEL DOCENTE ───── */
 .rev-table{width:100%;border-collapse:collapse;font-size:.82rem;background:#fff}
 .rev-table th,.rev-table td{border:1px solid var(--lineas);padding:6px 8px;text-align:left;vertical-align:top}
-.rev-table th{background:var(--institucional);color:#fff}
-.rev-table .rev-ex td{background:var(--fondoclaro);color:var(--institucional);font-weight:600}
+.rev-table th{background:var(--institucional);color:#fff;position:sticky;top:0}
+.rev-table .rev-ex td{background:var(--fondoclaro);color:var(--institucional)}
+.rev-ex-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rev-muted{color:var(--muted);font-size:.8rem}
 .rev-resp{min-width:170px;line-height:1.5}
+.rev-select{padding:4px 6px;border:1px solid var(--lineas);border-radius:4px;font-family:inherit;font-size:.82rem;background:#fff}
+.rev-select.rev-sel-ok{border-color:var(--success);background:rgba(22,160,133,.12);color:var(--success);font-weight:700}
+.rev-select.rev-sel-bad{border-color:var(--danger);background:rgba(192,57,43,.1);color:var(--danger);font-weight:700}
+.rev-select.rev-sel-pend{border-color:var(--warning);background:rgba(230,126,34,.1);color:var(--warning);font-weight:700}
 .rev-ok{color:var(--success);font-weight:600}
 .rev-bad{color:var(--danger);font-weight:600}
-.rev-select{padding:4px 6px;border:1px solid var(--lineas);border-radius:4px;font-family:inherit;font-size:.82rem;background:#fff}
-.rev-textarea{width:100%;min-height:70px;padding:10px;border:1px solid var(--lineas);border-radius:6px;font-family:inherit;font-size:.9rem;background:#fff}
-.rev-ej-score{width:80px;padding:4px 6px;border:1.5px solid var(--institucional);border-radius:4px;font-family:inherit;font-size:.9rem;font-weight:600;color:var(--institucional);text-align:center;background:#fff}
-.rev-row-ok td{background:rgba(22,160,133,.08)}
-.rev-row-bad td{background:rgba(192,57,43,.06)}
 .rev-row-pend td{background:rgba(230,126,34,.08)}
 .rev-auto.rev-ok{color:var(--success);font-weight:700}
 .rev-auto.rev-bad{color:var(--danger);font-weight:700}
 .rev-auto.rev-pend{color:var(--warning);font-weight:700}
-.rev-select.rev-sel-ok{border-color:var(--success);background:rgba(22,160,133,.12);color:var(--success);font-weight:700}
-.rev-select.rev-sel-bad{border-color:var(--danger);background:rgba(192,57,43,.1);color:var(--danger);font-weight:700}
-.rev-select.rev-sel-pend{border-color:var(--warning);background:rgba(230,126,34,.1);color:var(--warning);font-weight:700}
+.pending-badge{display:inline-block;background:var(--warning);color:#fff;padding:2px 8px;border-radius:10px;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-left:8px}
+.verify-result .score-bar{height:8px;background:var(--lineas);border-radius:4px;margin:6px 0;overflow:hidden}
+.verify-result .score-fill{height:100%;border-radius:4px;transition:width .5s}
+.rev-textarea{width:100%;min-height:70px;padding:10px;border:1px solid var(--lineas);border-radius:6px;font-family:inherit;font-size:.9rem;background:#fff}
+.rev-ej-score{width:90px;padding:4px 6px;border:1.5px solid var(--institucional);border-radius:4px;font-family:inherit;font-size:.9rem;font-weight:600;color:var(--institucional);text-align:center;background:#fff}
+.rev-row-ok td{background:rgba(22,160,133,.08)}
+.rev-row-bad td{background:rgba(192,57,43,.06)}
+.rev-ev-link{display:inline-block;padding:4px 10px;background:#fff;border:1px solid var(--lineas);border-radius:4px;margin:2px;text-decoration:none;color:var(--institucional);font-size:.82rem}
+.verify-result{background:#fff;padding:10px 12px;border-radius:6px;margin-top:8px;font-size:.85rem;border:1px solid var(--lineas)}
+.verify-result .checks{margin-top:4px;font-size:.8rem}
+.verify-spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--lineas);border-top-color:var(--institucional);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 
 /* ───── TOASTS ───── */
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--institucional);color:#fff;padding:12px 22px;border-radius:8px;font-size:.88rem;box-shadow:var(--shadow-lg);z-index:3000;opacity:0;pointer-events:none;transition:all .3s}
@@ -326,6 +338,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .toast.success{background:var(--success)}
 .toast.error{background:var(--danger)}
 .toast.warning{background:var(--warning)}
+.toast.info{background:var(--institucional)}
 
 .hidden{display:none!important}
 .demo-banner{background:linear-gradient(90deg,#fff3cd,#ffeaa7);color:#856404;padding:10px 16px;border-radius:6px;margin-bottom:16px;font-size:.85rem;border-left:4px solid var(--warning)}
@@ -333,11 +346,10 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 
 /* ───── ARQUITECTURA ───── */
 .arch-info{background:#fff;border-radius:12px;padding:24px 26px;box-shadow:var(--shadow);margin-bottom:18px;border-top:3px solid var(--gold)}
-.arch-info h2{font-size:1rem;color:var(--gold);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.arch-info h2{font-size:1rem;color:var(--gold);margin-bottom:12px}
 .arch-info details{margin-bottom:8px;border-left:2px solid var(--lineas);padding-left:14px}
 .arch-info summary{cursor:pointer;font-weight:600;color:var(--institucional);font-size:.9rem;padding:4px 0}
 .arch-info details[open] summary{color:var(--gold)}
-.arch-info p{font-size:.88rem;color:var(--text);margin:6px 0}
 .arch-info ul{font-size:.85rem;color:var(--text);padding-left:20px;margin:6px 0}
 .arch-info ul li{margin:3px 0}
 
@@ -356,7 +368,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 <body>
 
 <!-- ══════════ LOGIN ══════════ -->
-<div class="login-screen" id="loginScreen">
+<div class="login-screen hidden" id="loginScreen">
   <div class="login-card">
     <h1>EXAMEN FINAL</h1>
     <div class="sub">Matemáticas para la Economía I · UNII</div>
@@ -485,7 +497,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
     <!-- ══════ VISTA DOCENTE ══════ -->
     <div id="profView" class="hidden">
       <section class="info-card">
-        <h2>🎓 Panel del Docente · Dr. J. Adrián Cerda R.</h2>
+        <h2>🎓 Panel del Docente · Dr. J. Adrián Cerda R. <span style="font-size:.72rem;font-weight:600;color:var(--muted)">· v2.2</span></h2>
         <div class="prof-tabs">
           <button class="prof-tab active" data-ptab="students" onclick="switchProfTab('students')">👥 Estudiantes</button>
           <button class="prof-tab" data-ptab="config" onclick="switchProfTab('config')">⚙️ Configuración</button>
@@ -493,6 +505,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
           <button class="prof-tab" data-ptab="arch" onclick="switchProfTab('arch')">🏗️ Arquitectura</button>
         </div>
 
+        <!-- Estudiantes -->
         <div class="prof-tab-content active" id="ptab-students">
           <h3 style="margin-bottom:10px;color:var(--institucional)">Registros del examen</h3>
           <div class="config-row"><label>Mostrar:</label>
@@ -505,10 +518,11 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
           <div id="studentsList"><p style="color:var(--muted);font-size:.88rem">Cargando... o sin envíos aún.</p></div>
         </div>
 
+        <!-- Configuración -->
         <div class="prof-tab-content" id="ptab-config">
           <div class="config-section">
             <h3>🧩 Modo alternativo (alumnos con adaptaciones)</h3>
-            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Escribe una matrícula por línea, seguida de los minutos por ejercicio (1 a 360), separados por coma. Ej: <code>2024-IF-039, 180</code>. Con la fecha global el alumno ve el ejercicio 1 ese día, el 2 al siguiente, etc.</p>
+            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Escribe una matrícula por línea, seguida de los minutos por ejercicio (de 1 a 360), separados por coma. Ejemplo: <code>2024-IF-039, 180</code>. Con la fecha global el alumno ve el ejercicio 1 ese día, el 2 al día siguiente, y así sucesivamente. En las tarjetas de abajo puedes reprogramar cada ejercicio de forma independiente.</p>
             <textarea id="especialesTxt" rows="4" style="width:100%;max-width:520px;padding:8px;border:1px solid var(--lineas);border-radius:6px;font-family:inherit;font-size:.9rem" placeholder="2024-IF-039, 180"></textarea>
             <div class="config-row" style="margin-top:10px">
               <label>Fecha de inicio global:</label><input type="date" id="altFecha">
@@ -519,15 +533,18 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
           </div>
           <div class="config-section">
             <h3>⏱️ Duración del examen (modo normal)</h3>
+            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Todos los alumnos que no están en la lista del modo alternativo tienen todos los ejercicios abiertos durante este tiempo.</p>
             <div class="config-row">
               <label>Duración:</label>
               <input type="range" class="dur-slider" id="durSlider" min="0" max="360" step="5" value="90" oninput="updateDurDisplay()">
               <span class="dur-display" id="durValue">90</span> <span style="color:var(--muted)">min</span>
             </div>
+            <div style="font-size:.82rem;color:var(--muted);margin-top:6px">Rango: 0 a 360 min (6 horas)</div>
             <button class="btn btn-success btn-sm" onclick="saveDefaultDuration()" style="margin-top:10px">💾 Guardar duración</button>
           </div>
           <div class="config-section">
-            <h3>📁 Evidencias</h3>
+            <h3>📁 Evidencias en Drive</h3>
+            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Cada alumno puede enviar hasta 4 archivos. Cierra la recepción cuando termine el examen.</p>
             <div class="config-row">
               <span id="driveStatus" style="font-weight:600">Estado: —</span>
               <button class="btn btn-sm btn-danger" id="btnDriveToggle" onclick="toggleDriveReception()">Cerrar recepción de evidencias</button>
@@ -543,17 +560,19 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
           </div>
         </div>
 
+        <!-- Reportes -->
         <div class="prof-tab-content" id="ptab-reports">
           <h3 style="margin-bottom:10px;color:var(--institucional)">📊 Reportes y estadísticas</h3>
           <div class="report-grid" id="statsGrid"><p style="color:var(--muted)">Cargando...</p></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
             <button class="btn btn-outline" onclick="refreshProfData()">🔄 Refrescar</button>
-            <button class="btn btn-warning" onclick="calificarTodosBtn()">🧮 Calificar todos</button>
-            <button class="btn btn-success" onclick="generateCSV()">📋 Descargar CSV</button>
+            <button class="btn btn-warning" onclick="calificarTodosBtn()">🧮 Calificar todos (sin autorizados)</button>
+            <button class="btn btn-success" onclick="generateCSV()">📋 Descargar CSV (todos)</button>
             <button class="btn btn-primary" onclick="generateStatsPDF()">📄 Descargar PDF resumen</button>
           </div>
         </div>
 
+        <!-- Arquitectura -->
         <div class="prof-tab-content" id="ptab-arch">
           <section class="arch-info" style="margin:0;border:none;padding:0;box-shadow:none">
             <h2>🏗️ Arquitectura de la Plataforma</h2>
@@ -561,27 +580,25 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
               <summary>Flujo de evaluación</summary>
               <ul>
                 <li><strong>Fase 1:</strong> El alumno inicia sesión (Firebase Auth) y se crea su registro "en_progreso".</li>
-                <li><strong>Fase 2:</strong> Responde y confirma el envío → se guardan sus respuestas y se pasa a "pendiente_revision". El envío solo se confirma cuando Firestore lo acepta.</li>
-                <li><strong>Fase 3:</strong> Se calcula una calificación <em>estimada</em> desde las respuestas. El alumno la ve como estimada.</li>
-                <li><strong>Fase 4:</strong> El docente revisa ítem por ítem (con evidencias), ajusta puntajes decimales, escribe comentarios y <em>autoriza</em> o <em>rechaza</em>. El alumno ve el estado y la calificación oficial.</li>
+                <li><strong>Fase 2:</strong> Responde y confirma el envío → pasa a "pendiente_revision". Se guarda una estimada calculada por el sistema.</li>
+                <li><strong>Fase 3:</strong> El docente revisa ítem por ítem con evidencias, ajusta puntajes, escribe comentarios y guarda borradores sin efectos para el alumno.</li>
+                <li><strong>Fase 4:</strong> Al autorizar se publica la calificación oficial y los comentarios. Al rechazar se publica el motivo.</li>
               </ul>
             </details>
             <details>
               <summary>Stack técnico</summary>
               <ul>
                 <li><strong>Frontend:</strong> HTML + MathJax + Vanilla JS.</li>
-                <li><strong>Backend:</strong> Firebase (Auth + Firestore + Storage) y Google Apps Script para Drive.</li>
-                <li><strong>PDF:</strong> html2pdf.js.</li>
-                <li><strong>Modo alternativo:</strong> Un ejercicio por día con ventana personalizable por matrícula.</li>
+                <li><strong>Backend:</strong> Firebase (Auth + Firestore) y Google Apps Script para evidencias en Drive.</li>
+                <li><strong>PDF:</strong> html2pdf.js. <strong>Verificación:</strong> pdf.js y canvas.</li>
               </ul>
             </details>
             <details>
               <summary>Puntaje y validación</summary>
               <ul>
-                <li>10 ítems × 10 pts = 100 puntos.</li>
-                <li>Evaluación automática con normalizadores de expresiones (`normMath`, `numVal`, `matchesAny`).</li>
-                <li>El docente puede <strong>override</strong> la puntuación por ítem con decimales (ej. 7.5, 3.33).</li>
-                <li>Total en vivo recalculado con el override.</li>
+                <li>5 ejercicios × 20 pts = 100 puntos.</li>
+                <li>Evaluación automática con normalización de expresiones. Los campos con <code>strict</code> comparan la forma exacta.</li>
+                <li>El docente puede decidir cada ítem y fijar el puntaje de cada ejercicio con decimales.</li>
               </ul>
             </details>
           </section>
@@ -642,7 +659,7 @@ const EXAM = {
             "\\(p = \\dfrac{q-200}{4}\\)"
           ],
           answer:1,
-          explanation:"Despejamos \\(p\\): \\(4p = 200 - q \\Rightarrow p = 50 - \\dfrac{q}{4}\\). Por eso la correcta es la opción b)."
+          explanation:"Despejamos \\(p\\): \\(4p = 200 - q \\Rightarrow p = 50 - \\dfrac{q}{4}\\). La correcta es la opción b)."
         },
         {
           id:"1.2", type:"mat", pts:10, label:"1.2 (Emparejamiento)",
@@ -670,7 +687,7 @@ const EXAM = {
           id:"2.1", type:"fb", pts:10, label:"2.1 (Completar)",
           prompt:"Calcula \\(\\displaystyle\\lim_{x\\to 3}\\dfrac{x^{2}-9}{x-3}\\).<br>Al factorizar el numerador se obtiene [blank:fac].<br>Al simplificar y evaluar en \\(x=3\\), el límite es [blank:lim].",
           blanks:[
-            {key:"fac", placeholder:"(x-3)(x+3)", accept:["(x-3)(x+3)","(x+3)(x-3)","x^2-9=(x-3)(x+3)"]},
+            {key:"fac", placeholder:"factorización", strict:true, accept:["(x-3)(x+3)","(x+3)(x-3)"]},
             {key:"lim", placeholder:"valor", accept:["6"]}
           ],
           explanation:"\\(x^{2}-9=(x-3)(x+3)\\). Al simplificar con \\(x-3\\), queda \\(x+3\\), que en \\(x=3\\) vale \\(6\\)."
@@ -706,7 +723,7 @@ const EXAM = {
           explanation:"\\(f'=2(x^{2}-3)+(2x+1)(2x)=2x^{2}-6+4x^{2}+2x=6x^{2}+2x-6\\)."
         },
         {
-          id:"3.2", type:"fs", pts:10, label:"3.2 (Encontrar la antiderivada que falta)",
+          id:"3.2", type:"fs", pts:10, label:"3.2 (Punto crítico)",
           prompt:"Para maximizar la utilidad \\(\\Pi(q) = -q^{2}+80q-100\\) se resuelve \\(\\Pi'(q)=0\\).",
           displayMath:"\\Pi(q) = -q^{2}+80q-100 \\;\\Rightarrow\\; q^{*} = [blank].",
           accept:["40"],
@@ -782,6 +799,8 @@ let cfgCache = {}, cfgUnsub = null;
 let authUnsub = null;
 let especialesCache = {};
 let driveAbierto = true;
+let especialesLoaded = false;
+let examenCerradoPanel = false;
 
 let profUnsubscribe = null;
 let cfgProfUnsub = null;
@@ -792,7 +811,7 @@ function initFirebase(){
   if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey && !window.FIREBASE_CONFIG.apiKey.includes('REEMPLAZAR')){
     try{
       firebase.initializeApp(window.FIREBASE_CONFIG);
-      FB = { auth: firebase.auth(), db: firebase.firestore(), storage: firebase.storage() };
+      FB = { auth: firebase.auth(), db: firebase.firestore() };
       FIREBASE_ENABLED = true;
       FB.auth.onAuthStateChanged(handleAuthState);
       if (window.pdfjsLib){
@@ -929,6 +948,17 @@ function limpiarParaFirestore(v){ return JSON.parse(JSON.stringify(v, (k, val) =
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function letraOpc(i){ return String.fromCharCode(97 + i) + ')'; }
 function fmt(n){ const v=Math.round(Number(n)*100)/100; return Number.isInteger(v)?String(v):v.toFixed(2); }
+function itemDef(itemId){
+  for (const ex of EXAM.exercises){
+    const it = ex.items.find(i=>i.id===itemId);
+    if (it) return { ex, item:it };
+  }
+  return null;
+}
+function nombreParaArchivo(nombre){
+  return (nombre||'alumno').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'') || 'alumno';
+}
 
 /* ─────── NORMALIZADORES ─────── */
 const SUP_MAP = {'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
@@ -941,14 +971,20 @@ function normMath(s){
   t = t.replace(/[\\{}()\[\]\s$]/g,'');
   return t.toLowerCase().replace(/á/g,'a').replace(/é/g,'e').replace(/í/g,'i').replace(/ó/g,'o').replace(/ú/g,'u');
 }
+/* Comparación estricta: conserva paréntesis. Para campos donde normMath
+   confundiría expresiones distintas, como (x-3)(x+3) y x-3x+3. */
+function strictNorm(s){
+  return String(s ?? '').replace(/\\[()]|\$/g,'').replace(/[\s*·]/g,'').replace(/−/g,'-').toLowerCase();
+}
 function numVal(s){
   const t = normMath(s).replace(/\^/g,'');
   const m = t.match(/^(-?\d+(?:\.\d+)?)(?:\/(-?\d+(?:\.\d+)?))?$/);
   if (!m) return null;
   return m[2] ? parseFloat(m[1]) / parseFloat(m[2]) : parseFloat(m[1]);
 }
-function matchesAny(input, accept){
+function matchesAny(input, accept, strict){
   if (!accept || !accept.length || input == null) return false;
+  if (strict){ const n = strictNorm(input); return accept.some(a => strictNorm(a) === n); }
   const n = normMath(input), nv = numVal(input);
   return accept.some(a => normMath(a) === n || (nv !== null && numVal(a) === nv));
 }
@@ -957,10 +993,17 @@ function matchesAny(input, accept){
 function todayMX(){
   return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 }
+function ahoraMX(){
+  return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
+}
 function matKey(){ return (document.getElementById('studentMatricula').value||'').trim().toUpperCase(); }
 function esAlternativo(){
   const m = matKey();
   return !!(m && especialesCache && Object.prototype.hasOwnProperty.call(especialesCache, m));
+}
+function esAltMat(mat){
+  const k = (mat||'').toUpperCase().trim();
+  return !!(k && Object.prototype.hasOwnProperty.call(especialesCache, k));
 }
 function minutosAltEj(i){
   const m = matKey();
@@ -1073,8 +1116,7 @@ function actualizarFooterEjercicio(){
   const ex = EXAM.exercises[STATE.currentExercise]; if (!ex) return;
   const btn = document.getElementById('btnFinEj-'+ex.id); if (!btn) return;
   const respondidos = ex.items.filter(it=>isAnswered(it)).length;
-  const completo = respondidos === ex.items.length;
-  btn.disabled = !completo;
+  btn.disabled = respondidos !== ex.items.length;
   const foot = btn.closest('.ej-footer');
   const hint = foot ? foot.querySelector('.ej-hint') : null;
   if (hint) hint.textContent = ejFooterHint(ex);
@@ -1231,11 +1273,13 @@ function listenAuthorization(){
 }
 
 /* ─────── TARJETA DE CALIFICACIÓN DEL ALUMNO ─────── */
+/* Solo muestra comentarios cuando el docente autoriza o rechaza. */
 function renderGradeCard(){
   const card = document.getElementById('gradeCard'); if (!card) return;
   if (!STATE.submitted){ card.classList.add('hidden'); card.innerHTML=''; return; }
   card.classList.remove('hidden');
   const reg = STATE.registro || {};
+  const publicado = reg.estado === 'autorizado' || reg.estado === 'rechazado';
   let clase='', titulo='', msg='', desglose='';
   if (reg.estado === 'rechazado'){
     clase='rechazado'; titulo='⛔ Examen no aceptado por el docente';
@@ -1249,15 +1293,23 @@ function renderGradeCard(){
     msg = 'Tu examen aún no se ha confirmado en la nube. Usa «Reintentar envío» para completarlo.';
   } else if (reg.puntajeAuto != null){
     titulo=`Calificación estimada: ${fmt(reg.puntajeAuto)}/100`;
-    msg = 'Esta es una calificación estimada. La calificación oficial la determinará el Dr. J. Adrián Cerda R.';
+    msg = 'Esta es una calificación estimada. La calificación oficial la determinará el Dr. J. Adrián Cerda R. después de revisar tu examen y tus evidencias.';
   } else {
     titulo='Examen enviado y confirmado';
-    msg = 'Tu calificación estimada se mostrará aquí cuando se calcule.';
+    msg = 'Tu calificación estimada se mostrará aquí en cuanto se calcule.';
   }
-  if (reg.detalleEjercicios && reg.estado !== 'rechazado' && reg.estado !== 'autorizado'){
+  if (reg.detalleEjercicios && !publicado){
     desglose = `<div class="score-breakdown">${reg.detalleEjercicios.map(e=>`<div class="breakdown-card"><div class="title">Ej. ${e.id} (estimado)</div><div class="value">${fmt(e.earned)}/${e.points}</div></div>`).join('')}</div>`;
   }
-  const comentarios = reg.comentarios ? `<div class="gc-com"><strong>Comentarios del docente:</strong><br>${esc(reg.comentarios)}</div>` : '';
+  let comentarios = '';
+  if (publicado){
+    if (reg.comentarios) comentarios += `<div class="gc-com"><strong>Comentarios generales:</strong><br>${esc(reg.comentarios)}</div>`;
+    const ci = reg.comentariosItems || {};
+    const lista = EXAM.exercises.flatMap(ex=>ex.items)
+      .filter(it=>ci[it.id] && String(ci[it.id]).trim())
+      .map(it=>`<li><strong>${esc(it.label)}:</strong> ${esc(ci[it.id])}</li>`).join('');
+    if (lista) comentarios += `<div class="gc-com"><strong>Comentarios por ítem:</strong><ul style="margin:6px 0 0 18px">${lista}</ul></div>`;
+  }
   card.className = 'grade-card ' + clase;
   card.innerHTML = `<div class="gc-title">${titulo}</div><div class="gc-msg">${msg}</div>${desglose}${comentarios}`;
 }
@@ -1361,15 +1413,15 @@ function renderMC(item){
 function renderTF(item){
   const a = STATE.answers[item.id];
   return `<div class="tf-options" data-id="${item.id}" style="margin-top:10px;display:flex;gap:10px">
-    <button class="btn ${a===true?'tf-sel':''}" style="flex:1;background:#fff;color:var(--text);border:1.5px solid var(--lineas)" data-v="true" onclick="setStateTF('${item.id}',true,this)">✓ Verdadero</button>
-    <button class="btn ${a===false?'tf-sel':''}" style="flex:1;background:#fff;color:var(--text);border:1.5px solid var(--lineas)" data-v="false" onclick="setStateTF('${item.id}',false,this)">✗ Falso</button>
+    <button class="btn ${a===true?'tf-sel':''}" style="flex:1" data-v="true" onclick="setStateTF('${item.id}',true,this)">✓ Verdadero</button>
+    <button class="btn ${a===false?'tf-sel':''}" style="flex:1" data-v="false" onclick="setStateTF('${item.id}',false,this)">✗ Falso</button>
   </div>`;
 }
 function setStateTF(id,v,btn){
   if (STATE.submitted) return;
   STATE.answers[id] = v;
-  btn.parentElement.querySelectorAll('button').forEach(b=>{ b.classList.remove('tf-sel'); b.style.background='#fff'; b.style.color='var(--text)'; });
-  btn.classList.add('tf-sel'); btn.style.background='#5f6b7a'; btn.style.color='#fff';
+  btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('tf-sel'));
+  btn.classList.add('tf-sel');
   saveProgress(false); updateProgress();
 }
 function renderFB(item){
@@ -1377,8 +1429,7 @@ function renderFB(item){
   prompt = prompt.replace(/\[\s*blank:([a-zA-Z0-9_]+)\s*\]/g, (m,key)=>{
     const blank = item.blanks.find(b=>b.key===key);
     const val = (STATE.answers[item.id] && STATE.answers[item.id][key]) || '';
-    const etiqueta = blank.label ? `<strong style="color:var(--institucional)">${blank.label}</strong> ` : '';
-    return `${etiqueta}<input type="text" class="blank-input" data-id="${item.id}" data-key="${key}" placeholder="${blank.placeholder}" value="${String(val).replace(/"/g,'&quot;')}">`;
+    return `<input type="text" class="blank-input" data-id="${item.id}" data-key="${key}" placeholder="${blank.placeholder}" value="${String(val).replace(/"/g,'&quot;')}">`;
   });
   return `<div class="fb-wrap" data-id="${item.id}">${prompt}</div>`;
 }
@@ -1510,10 +1561,13 @@ function saveProgress(showToast){
 }
 
 /* ─────── ENVÍO DEL ALUMNO ─────── */
+/* La estimada se calcula solo con las respuestas del alumno, sin ajustes del docente. */
 async function guardarExamenEnNube(intentos = 3){
   if (!FIREBASE_ENABLED || !STATE.examDocId) return false;
+  const cal = evaluateExam();
   const datos = limpiarParaFirestore({
     respuestas: STATE.answers, estado: "pendiente_revision", envioConfirmado: true,
+    puntajeAuto: cal.total, detalleEjercicios: cal.perExercise,
     nombre: document.getElementById('studentName').value,
     matricula: document.getElementById('studentMatricula').value,
     grupo: document.getElementById('studentGroup').value,
@@ -1551,8 +1605,9 @@ async function reintentarEnvio(){
   const ok = await guardarExamenEnNube(); if (!ok) return;
   mostrarEnvioPendiente(false);
   for (const f of STATE.files.filter(x=>!x.enviado)){
-    const url = await uploadEvidenceToCloud(STATE.examDocId, f); if (url) f.enviado = true;
+    const url = await uploadEvidenceToCloud(STATE.examDocId, f); if (url){ f.enviado = true; f.url = url; }
   }
+  await guardarEvidenciasEnNube();
   renderFileList(); listenAuthorization(); renderGradeCard();
   toast('✓ Envío confirmado','success');
 }
@@ -1562,7 +1617,7 @@ async function submitExam(autoSubmit){
   if (!autoSubmit){
     const ans = countAnsweredTotal();
     const msg = ans < TOTAL_ITEMS
-      ? `Has respondido ${ans} de ${TOTAL_ITEMS}. ¿Enviar ahora?`
+      ? `Has respondido ${ans} de ${TOTAL_ITEMS}. ¿Enviar ahora? Tu calificación será estimada.`
       : '¿Enviar examen? Tu calificación será estimada. No podrás modificar tus respuestas.';
     if (!confirm(msg)) return;
   }
@@ -1582,8 +1637,9 @@ async function submitExam(autoSubmit){
     confirmado = await guardarExamenEnNube();
     if (confirmado){
       for (const f of STATE.files.filter(x=>!x.enviado)){
-        const url = await uploadEvidenceToCloud(STATE.examDocId, f); if (url) f.enviado = true;
+        const url = await uploadEvidenceToCloud(STATE.examDocId, f); if (url){ f.enviado = true; f.url = url; }
       }
+      await guardarEvidenciasEnNube();
       renderFileList(); listenAuthorization(); mostrarEnvioPendiente(false);
     } else { mostrarEnvioPendiente(true); }
   }
@@ -1604,7 +1660,7 @@ function markItemVisual(item){
   } else if (item.type === 'fb'){
     document.querySelectorAll(`input.blank-input[data-id="${item.id}"]`).forEach(inp=>{
       const blank = item.blanks.find(b=>b.key===inp.dataset.key);
-      const ok = matchesAny(inp.value, blank.accept);
+      const ok = matchesAny(inp.value, blank.accept, blank.strict);
       inp.classList.add(ok?'correct':'incorrect'); inp.disabled = true;
     });
   } else if (item.type === 'ord'){
@@ -1633,7 +1689,7 @@ function evaluateItem(item, ans = STATE.answers, ovr = {}){
   if (item.type === 'mc' || item.type === 'tf') return { correct: a === item.answer };
   if (item.type === 'fb'){
     if (typeof a !== 'object') return { correct:false };
-    return { correct: item.blanks.every(b=>{ const v = a[b.key]; return v != null && matchesAny(v, b.accept); }) };
+    return { correct: item.blanks.every(b=>{ const v = a[b.key]; return v != null && matchesAny(v, b.accept, b.strict); }) };
   }
   if (item.type === 'ord'){
     if (!Array.isArray(a)) return { correct:false };
@@ -1646,6 +1702,8 @@ function evaluateItem(item, ans = STATE.answers, ovr = {}){
   if (item.type === 'fs') return { correct: matchesAny(a, item.accept) };
   return { correct:false };
 }
+/* ovr: decisiones por ítem (true/false). ovrEj: puntaje fijado por ejercicio.
+   Si ovrEj existe para un ejercicio, reemplaza la suma de sus ítems. */
 function evaluateExam(ans = STATE.answers, ovr = {}, ovrEj = {}){
   const perExercise = []; let total = 0;
   EXAM.exercises.forEach(ex=>{
@@ -1679,12 +1737,11 @@ function showResults(){
     });
   });
   document.getElementById('resultsModal').innerHTML = `
-    <h2>📊 Resultados del Examen</h2>
+    <h2>📊 Resultados del Examen (estimados)</h2>
     <p class="sub">Matemáticas para la Economía I · UNII</p>
     <div class="score-display">
       <div class="big-score">${fmt(s.total)}<span class="max-score">/${s.maxTotal}</span></div>
-      <div class="grade-label ${s.total>=60?'approved':'failed'}">${s.total>=60?'Aprobado':'Reprobado'}</div>
-      <div class="status">Calificación <strong>estimada</strong>. La calificación oficial la determinará el Dr. J. Adrián Cerda R. después de revisar tu examen y tus evidencias.</div>
+      <div class="status">Calificación <strong>estimada</strong>. La oficial la determinará el Dr. J. Adrián Cerda R. después de revisar tu examen y tus evidencias.</div>
     </div>
     <div class="score-breakdown">${breakdown}</div>
     <div class="results-section"><h3>Detalle por ítem</h3>${itemReview}</div>
@@ -1755,7 +1812,7 @@ function openReference(){
   document.getElementById('refOverlay').classList.add('show');
 }
 
-/* ─────── EVIDENCIAS ─────── */
+/* ─────── EVIDENCIAS (alumno) ─────── */
 function setupFileUpload(){
   const dz = document.getElementById('dropzone');
   const inp = document.getElementById('fileInput');
@@ -1767,8 +1824,7 @@ function setupFileUpload(){
 }
 async function handleFiles(files){
   if (STATE.submitted){ toast('El examen ya fue enviado.','warning'); return; }
-  const ya = STATE.files.length;
-  const restantes = examConfig.maxArchivos - ya;
+  const restantes = examConfig.maxArchivos - STATE.files.length;
   if (restantes <= 0){ toast('Máximo '+examConfig.maxArchivos+' archivos.','warning'); return; }
   const slice = files.slice(0, restantes);
   for (const f of slice){
@@ -1777,9 +1833,6 @@ async function handleFiles(files){
     STATE.files.push({ name:f.name, size:f.size, type:f.type, dataURL, enviado:false });
   }
   renderFileList();
-  if (STATE.examDocId){
-    await FB.db.collection(examConfig.collection).doc(STATE.examDocId).update({evidencias: STATE.files.filter(f=>f.enviado).map(f=>({nombre:f.name,size:f.size,tipo:f.type,url:f.url}))}).catch(()=>{});
-  }
 }
 function fileToDataURL(file){
   return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); });
@@ -1795,55 +1848,77 @@ function renderFileList(){
       : `<button class="remove" onclick="removeFile(${i})">×</button>`;
     return `<div class="file-item">
       <div class="icon">${preview}</div>
-      <div class="info"><div class="name">${esc(f.name)}</div><div class="size">${(f.size/1024).toFixed(1)} KB ${f.enviado?'· ✓ Enviado':''}</div></div>
+      <div class="info"><div class="name">${esc(f.name)}</div><div class="size">${(f.size/1024).toFixed(1)} KB ${f.enviado?'· ✓ Enviado':'· pendiente'}</div></div>
       ${btns}
     </div>`;
   }).join('');
   const restantes = examConfig.maxArchivos - STATE.files.length;
   if (restantes > 0) c.innerHTML += `<div class="files-count">Puedes subir ${restantes} archivo(s) más.</div>`;
 }
-function removeFile(i){
-  STATE.files.splice(i,1); renderFileList();
+function removeFile(i){ STATE.files.splice(i,1); renderFileList(); }
+
+/* Guarda en Firestore la lista de evidencias ya enviadas. */
+async function guardarEvidenciasEnNube(){
+  if (!FIREBASE_ENABLED || !STATE.examDocId) return;
+  const evs = STATE.files.filter(x=>x.enviado && x.url).map(x=>({nombre:x.name,size:x.size,tipo:x.type,url:x.url}));
+  try{ await FB.db.collection(examConfig.collection).doc(STATE.examDocId).update({evidencias: evs}); }
+  catch(e){ console.error('[evidencias]', e); }
 }
 async function cancelEvidence(i){
   const f = STATE.files[i]; if (!f) return;
-  STATE.files.splice(i,1); renderFileList();
-  if (FIREBASE_ENABLED && STATE.examDocId){
-    await FB.db.collection(examConfig.collection).doc(STATE.examDocId).update({evidencias: STATE.files.filter(x=>x.enviado).map(x=>({nombre:x.name,size:x.size,tipo:x.type,url:x.url}))}).catch(()=>{});
-  }
-  toast('Evidencia cancelada','info');
+  if (STATE.submitted){ toast('El examen ya fue enviado: no puedes cancelar entregas.','warning'); return; }
+  if (!confirm(`¿Cancelar la entrega de "${f.name}"? El archivo dejará de aparecer en tu registro.`)) return;
+  STATE.files.splice(i,1);
+  await guardarEvidenciasEnNube();
+  renderFileList();
+  toast('Entrega cancelada','info');
 }
 async function sendEvidence(){
   const pend = STATE.files.filter(f=>!f.enviado);
   if (!pend.length){ toast('No hay archivos nuevos por enviar.','info'); return; }
-  if (!FIREBASE_ENABLED){
-    STATE.files.forEach(f=>{ if (!f.enviado){ f.enviado=true; f.url=f.dataURL; } });
-    renderFileList(); toast('Evidencia enviada (modo local).','success'); return;
-  }
+  if (!FIREBASE_ENABLED){ toast('Modo demo: no disponible.','warning'); return; }
   if (!STATE.examDocId){ toast('Primero inicia el examen.','error'); return; }
   toast('Subiendo evidencias…','info');
   for (const f of pend){
     const url = await uploadEvidenceToCloud(STATE.examDocId, f);
     if (url){ f.enviado = true; f.url = url; }
   }
-  await FB.db.collection(examConfig.collection).doc(STATE.examDocId).update({
-    evidencias: STATE.files.filter(x=>x.enviado).map(x=>({nombre:x.name,size:x.size,tipo:x.type,url:x.url}))
-  }).catch(()=>{});
+  await guardarEvidenciasEnNube();
   renderFileList();
   toast('Evidencia enviada al docente.','success');
 }
+/* Sube un archivo a Google Drive vía Apps Script. El Apps Script valida el token
+   de Firebase y que el examen pertenezca al alumno. */
 async function uploadEvidenceToCloud(examDocId, file){
   if (file.url) return file.url;
   if (!file.dataURL) return null;
+  if (!examConfig.driveEndpoint){ toast('Falta configurar driveEndpoint','error'); return null; }
   try{
-    const path = `evidencias/${examConfig.examId}/${examDocId}/${Date.now()}_${file.name}`;
-    const ref = FB.storage.ref(path);
-    await ref.putString(file.dataURL, 'data_url');
-    return await ref.getDownloadURL();
-  }catch(e){ console.error('[upload]', e); return null; }
+    const idToken = await FB.auth.currentUser.getIdToken();
+    const res = await fetch(examConfig.driveEndpoint, {
+      method:'POST',
+      headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action:'upload',
+        idToken,
+        examDocId,
+        matricula: document.getElementById('studentMatricula').value,
+        name: `${nombreParaArchivo(document.getElementById('studentName').value)}_${file.name}`,
+        mimeType: file.type || 'application/octet-stream',
+        base64: file.dataURL.split(',')[1]
+      })
+    });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error);
+    return j.url;
+  }catch(e){
+    console.error('[upload]', e);
+    toast('Error al subir '+file.name+': '+e.message,'error');
+    return null;
+  }
 }
 
-/* ─────── TOAST / EXPORTS ─────── */
+/* ─────── TOAST ─────── */
 function toast(msg, type='info'){
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -1852,350 +1927,1020 @@ function toast(msg, type='info'){
   t._to = setTimeout(()=>t.classList.remove('show'), 3000);
 }
 
-/* ─────── PANEL DOCENTE ─────── */
-function switchProfTab(tab){
-  document.querySelectorAll('.prof-tab').forEach(b=>b.classList.toggle('active', b.dataset.ptab===tab));
-  document.querySelectorAll('.prof-tab-content').forEach(c=>c.classList.toggle('active', c.id==='ptab-'+tab));
+/* ════════════════════════════════════════════════════════════
+   PANEL DOCENTE · portado verbatim del v7.0 (Cálculo Integral)
+   Tabla en vivo (onSnapshot), revisión por ítem con comentarios
+   al vuelo, puntaje manual por ejercicio, calificación oficial
+   autorizada/rechazada, modo alternativo con horarios por
+   ejercicio, cierre de examen con auto-envío, evidencias Drive
+   y reportes CSV/PDF. Adaptado: NUM_EJ dinámico y patrones de
+   verificación de PDF propios de esta materia.
+   ══════════════════════════════════════════════════════════════ */
+
+/* ============================================================
+   PANEL DOCENTE
+   ============================================================ */
+
+function loadProfessorData(){
+  if(FIREBASE_ENABLED){
+    if(profUnsubscribe) profUnsubscribe();
+    profUnsubscribe = FB.db.collection(examConfig.collection).onSnapshot(snap=>{
+      allStudentExams = snap.docs.map(d=>({id:d.id, ...d.data()}));
+      renderStudentsList();
+      renderStats();
+    });
+  }
+  loadExamConfig();
+  /* Pestaña Arquitectura: contenido estático inline en este examen;
+     no requiere <template id="archTemplate"> ni <div id="archContent">. */
 }
-async function loadProfessorData(){
-  if (!FIREBASE_ENABLED){ toast('Modo demo: no hay Firestore conectado','warning'); return; }
-  if (profUnsubscribe) profUnsubscribe();
-  profUnsubscribe = FB.db.collection(examConfig.collection).onSnapshot(snap=>{
-    allStudentExams = snap.docs.map(d=>({_id:d.id, ...d.data()}));
-    renderStudentsList(); renderStats(); renderEspecialesList();
-  });
-  if (cfgProfUnsub) cfgProfUnsub();
-  cfgProfUnsub = FB.db.collection("config").doc(examConfig.examId).onSnapshot(snap=>{
-    const c = snap.exists ? snap.data() : {};
-    cfgCache = c;
-    especialesCache = c.especiales || {};
-    document.getElementById('durSlider').value = c.defaultDurationMinutes ?? examConfig.defaultDurationMinutes;
-    document.getElementById('durValue').textContent = c.defaultDurationMinutes ?? examConfig.defaultDurationMinutes;
-    document.getElementById('driveStatus').textContent = 'Estado: ' + (c.evidenciasAbiertas === false ? '🔒 Cerrada' : '🔓 Abierta');
-    document.getElementById('examenEstado').textContent = 'Estado: ' + (c.examenCerrado ? '🔒 Cerrado' : '🔓 Abierto');
-    document.getElementById('altFecha').value = (c.altInicio && c.altInicio.fecha) || '';
-    document.getElementById('altHora').value = (c.altInicio && c.altInicio.hora) || '09:00';
-    document.getElementById('especialesTxt').value = Object.entries(c.especiales||{}).map(([k,v])=>`${k}, ${v}`).join('\n');
-    renderEspecialesList();
-  });
+
+/* Estado real del registro, derivado de los campos de Firestore. */
+function estadoReal(ex){
+  if(ex.estado==='autorizado') return 'autorizado';
+  if(ex.estado==='rechazado') return 'rechazado';
+  if(ex.estado==='pendiente_revision' && ex.envioConfirmado===true) return 'confirmado';
+  if(ex.estado==='pendiente_revision') return 'sin_confirmar';
+  if(ex.estado==='en_progreso') return 'en_curso';
+  return 'otro';
 }
+/* Calificación según estado: oficial solo si está autorizada; si no, estimada. */
+function calificacionTexto(ex){
+  if(ex.estado==='autorizado' && ex.puntajeFinal!=null) return `<strong>${fmt(ex.puntajeFinal)}/100</strong> <small>oficial</small>`;
+  if(ex.puntajeAuto!=null) return `${fmt(ex.puntajeAuto)}/100 <small>estimada</small>`;
+  return '<span style="color:var(--danger)">sin calificar</span>';
+}
+function etiquetaEstado(ex){
+  const r=estadoReal(ex);
+  const mapa={
+    autorizado:['status-auth','Validado (oficial)'],
+    rechazado:['status-rech','Rechazado'],
+    confirmado:['status-pend','Enviado y confirmado · por revisar'],
+    sin_confirmar:['status-rech','Enviado sin confirmar'],
+    en_curso:['status-pend','En curso'],
+    otro:['status-pend','Pendiente']
+  };
+  const [cls,txt]=mapa[r]||mapa.otro;
+  return `<span class="${cls}">${txt}</span>`;
+}
+
 function renderStudentsList(){
-  const cont = document.getElementById('studentsList'); if (!cont) return;
-  if (!allStudentExams.length){ cont.innerHTML = '<p style="color:var(--muted);font-size:.88rem">Sin envíos registrados aún.</p>'; return; }
-  const filtro = document.getElementById('filtroEsp').value;
-  let list = allStudentExams.slice();
-  if (filtro === 'alternativo') list = list.filter(e=> especialesCache[(e.matricula||'').toUpperCase()]);
-  if (filtro === 'normal') list = list.filter(e=> !especialesCache[(e.matricula||'').toUpperCase()]);
-  const rows = list.map(e=>{
-    const est = e.estado || 'en_progreso';
-    let cls='status-pend', lbl=est;
-    if (est === 'autorizado'){ cls='status-auth'; lbl='✓ Autorizado'; }
-    else if (est === 'rechazado'){ cls='status-rech'; lbl='✗ Rechazado'; }
-    else if (est === 'pendiente_revision'){ cls='status-pend'; lbl='Pendiente'; }
-    const editTag = e._editadoPorDocente ? '<span class="editado-tag">editado</span>' : '';
-    return `<tr onclick="openReviewModal('${e._id}')" style="cursor:pointer">
-      <td>${esc(e.nombre||'')} ${editTag}</td>
-      <td>${esc(e.matricula||'')}</td>
-      <td>${esc(e.grupo||'')}</td>
-      <td><span class="${cls}">${lbl}</span></td>
-      <td>${e.puntajeAuto != null ? fmt(e.puntajeAuto) : '—'}</td>
-      <td>${e.puntajeFinal != null ? fmt(e.puntajeFinal) : '—'}</td>
-      <td>${esc((e.fecha||''))}</td>
-    </tr>`;
-  }).join('');
-  cont.innerHTML = `<table class="stud-table">
-    <thead><tr><th>Estudiante</th><th>Matrícula</th><th>Grupo</th><th>Estado</th><th>Estimada</th><th>Oficial</th><th>Fecha</th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table>
-  <p style="font-size:.8rem;color:var(--muted);margin-top:8px">Haz clic en una fila para revisar el examen, ajustar puntajes decimales y escribir comentarios.</p>`;
+  const c=document.getElementById('studentsList');
+  const f=document.getElementById('filtroEsp')?.value||'todos';
+  const lista=allStudentExams.filter(ex=>{
+    if(f==='todos')return true;
+    return f==='alternativo'? esAltMat(ex.matricula) : !esAltMat(ex.matricula);
+  });
+  if(!lista.length){
+    c.innerHTML='<p style="color:var(--muted);font-size:.88rem">Sin registros con este filtro.</p>';
+    return;
+  }
+  let html='<table class="stud-table"><thead><tr><th>Matrícula</th><th>Nombre</th><th>Grupo</th><th>Modo</th><th>Calificación</th><th>Estado</th><th>Evidencia</th><th>Acciones</th></tr></thead><tbody>';
+  lista.forEach(ex=>{
+    const k=(ex.matricula||'').toUpperCase().trim();
+    const modo = esAltMat(ex.matricula)
+      ? `<span class="badge-alt">Alternativo · ${especialesCache[k]} min/ej.</span>`
+      : 'Normal';
+    const evCount = ex.evidencias ? ex.evidencias.length : 0;
+    const pend = ex.pendientesManual ? ` <span class="pending-badge">${ex.pendientesManual} pend.</span>` : '';
+    html+=`<tr>
+      <td>${esc(ex.matricula||'—')}</td>
+      <td>${esc(ex.nombre||'—')}</td>
+      <td>${esc(ex.grupo||'—')}</td>
+      <td>${modo}</td>
+      <td>${calificacionTexto(ex)}${pend}</td>
+      <td>${etiquetaEstado(ex)}</td>
+      <td>${evCount}/${examConfig.maxArchivos} arch.</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm btn-primary" onclick="reviewStudent('${ex.id}')">📝 Abrir examen</button>
+        <button class="btn btn-sm btn-outline" onclick="verifyStudentEvidence('${ex.id}')">🔍 Evidencia</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteRecord('${ex.id}', event)">🗑️</button>
+      </td></tr>`;
+  });
+  c.innerHTML=html+'</tbody></table>';
 }
-function renderStats(){
-  const grid = document.getElementById('statsGrid'); if (!grid) return;
-  const total = allStudentExams.length;
-  if (!total){ grid.innerHTML = '<p style="color:var(--muted)">Sin datos aún.</p>'; return; }
-  const aprobados = allStudentExams.filter(e=> e.estado === 'autorizado' && (e.puntajeFinal ?? 0) >= 60).length;
-  const pendientes = allStudentExams.filter(e=> e.estado === 'pendiente_revision').length;
-  const promedio = allStudentExams.reduce((s,e)=> s + (e.puntajeFinal ?? e.puntajeAuto ?? 0), 0) / total;
-  const max = Math.max(...allStudentExams.map(e=> e.puntajeFinal ?? e.puntajeAuto ?? 0));
-  const min = Math.min(...allStudentExams.map(e=> e.puntajeFinal ?? e.puntajeAuto ?? 0));
-  grid.innerHTML = `
-    <div class="report-card"><h4>Total registros</h4><div class="stat">${total}</div><div class="desc">Alumnos con examen creado</div></div>
-    <div class="report-card"><h4>Aprobados</h4><div class="stat" style="color:var(--success)">${aprobados}</div><div class="desc">Nota oficial ≥ 60</div></div>
-    <div class="report-card"><h4>Pendientes</h4><div class="stat" style="color:var(--warning)">${pendientes}</div><div class="desc">Por revisar</div></div>
-    <div class="report-card"><h4>Promedio</h4><div class="stat">${fmt(promedio)}</div><div class="desc">Máx ${fmt(max)} · Mín ${fmt(min)}</div></div>`;
+
+function switchProfTab(tab){
+  document.querySelectorAll('.prof-tab').forEach(t=>t.classList.toggle('active',t.dataset.ptab===tab));
+  document.querySelectorAll('.prof-tab-content').forEach(c=>c.classList.toggle('active',c.id==='ptab-'+tab));
 }
-function renderEspecialesList(){
-  const c = document.getElementById('especialesLista'); if (!c) return;
-  const entries = Object.entries(especialesCache || {});
-  if (!entries.length){ c.innerHTML = '<p style="font-size:.85rem;color:var(--muted)">Sin alumnos en modo alternativo.</p>'; return; }
-  c.innerHTML = entries.map(([m,min])=>`<div style="padding:6px 10px;background:#fff;border-radius:4px;margin-bottom:6px;font-size:.85rem;display:flex;justify-content:space-between"><span><strong>${esc(m)}</strong> · ${min} min por ejercicio</span><button class="btn btn-sm btn-danger" onclick="removeEspecial('${m}')">Quitar</button></div>`).join('');
+
+function loadExamConfig(){
+  if(!FIREBASE_ENABLED) return;
+  if(cfgProfUnsub) cfgProfUnsub();
+  cfgProfUnsub = FB.db.collection("config").doc(examConfig.examId)
+    .onSnapshot(doc=>{
+      const cfg = doc.exists ? doc.data() : {};
+      cfgCache = cfg;
+      especialesCache = cfg.especiales || {};
+      if(cfg.defaultDurationMinutes != null){
+        document.getElementById('durSlider').value = cfg.defaultDurationMinutes;
+        updateDurDisplay();
+      }
+      driveAbierto       = cfg.evidenciasAbiertas !== false;
+      examenCerradoPanel = cfg.examenCerrado === true;
+      renderDriveStatus();
+      renderExamenEstado();
+      if(!especialesLoaded){
+        document.getElementById('especialesTxt').value =
+          Object.entries(especialesCache).map(([m,min])=>`${m}, ${min}`).join('\n');
+        if(cfg.altInicio){
+          document.getElementById('altFecha').value = cfg.altInicio.fecha || '';
+          document.getElementById('altHora').value  = cfg.altInicio.hora  || '09:00';
+        }
+        especialesLoaded = true;
+      }
+      renderEspecialesLista();
+      renderStudentsList();
+      renderStats();
+    });
+}
+
+function updateDurDisplay(){
+  const v=document.getElementById('durSlider').value;
+  document.getElementById('durValue').textContent=v;
+}
+
+async function saveDefaultDuration(){
+  const min=parseInt(document.getElementById('durSlider').value,10);
+  if(!FIREBASE_ENABLED){toast('Modo demo: no se guarda','warning');return}
+  try{
+    await FB.db.collection("config").doc(examConfig.examId).set({defaultDurationMinutes:min},{merge:true});
+    toast(`✓ Duración guardada: ${min} min`,'success');
+  }catch(e){
+    console.error('[saveDefaultDuration]', e);
+    toast('Error al guardar: '+(e.code==='permission-denied'?'Firestore rechazó la escritura.':e.message),'error');
+  }
+}
+
+function renderEspecialesLista(){
+  const c=document.getElementById('especialesLista');
+  const entradas=Object.entries(especialesCache);
+  if(!entradas.length){
+    c.innerHTML='<p style="color:var(--muted);font-size:.85rem">Sin alumnos en modo alternativo.</p>';
+    return;
+  }
+  const horaGlobal  = (cfgCache.altInicio && cfgCache.altInicio.hora)  || '09:00';
+  const fechaGlobal = (cfgCache.altInicio && cfgCache.altInicio.fecha) || '';
+  let html='';
+  entradas.forEach(([mat,min])=>{
+    const overrides=(cfgCache.altInicioPorEjercicio && cfgCache.altInicioPorEjercicio[mat]) || {};
+    const registrado=allStudentExams.some(s=>((s&&s.matricula)||'').trim().toUpperCase()===mat);
+    html+=`<div class="alt-card" data-mat="${mat}">
+      <div class="alt-card-head">
+        <strong>${mat}</strong>
+        <span style="color:var(--muted);font-size:.82rem">${min} min base por ejercicio</span>
+        ${registrado
+          ?'<span class="estado-chip" style="background:#e6f4ea;border-color:#b7dfc2;color:#1a7f37">✓ matrícula registrada</span>'
+          :'<span class="estado-chip" style="background:#fdeaea;border-color:#f5b5b5;color:#b02a2a">⚠ sin alumno registrado con esta matrícula</span>'}
+      </div>
+      <table class="alt-ej-table"><thead>
+        <tr><th>Ejercicio</th><th>Fecha</th><th>Hora</th><th>Min</th><th>Estado ahora</th><th>Acciones</th></tr>
+      </thead><tbody>`;
+    for(let i=0;i<NUM_EJ;i++){
+      const ov=overrides[i];
+      let fechaVal, horaVal;
+      if(ov && ov.fecha){
+        fechaVal=ov.fecha; horaVal=ov.hora||horaGlobal;
+      } else if(fechaGlobal){
+        const d=new Date(`${fechaGlobal}T${horaGlobal}:00-06:00`);
+        d.setDate(d.getDate()+i);
+        fechaVal=new Date(d.getTime()-6*3600000).toISOString().slice(0,10);
+        horaVal=horaGlobal;
+      } else {
+        fechaVal=''; horaVal=horaGlobal;
+      }
+      html+=`<tr>
+        <td><strong>Ej. ${i+1}</strong></td>
+        <td><input type="date" id="alt-ej-${mat}-${i}-fecha" value="${fechaVal}"></td>
+        <td><input type="time" id="alt-ej-${mat}-${i}-hora" value="${horaVal}"></td>
+        <td><input type="number" class="min-input" id="alt-ej-${mat}-${i}-min" min="1" max="360" placeholder="${min}" value="${ov&&ov.minutos!=null?ov.minutos:''}"></td>
+        <td>${chipEstadoProgramado(mat,i)}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-sm btn-outline" onclick="habilitarAhora('${mat}',${i})">▶ Ahora</button>
+          <button class="btn btn-sm btn-outline" onclick="prorrogaRapida('${mat}',${i},15)">+15m</button>
+          <button class="btn btn-sm btn-outline" onclick="prorrogaRapida('${mat}',${i},30)">+30m</button>
+          ${ov?`<button class="btn btn-sm btn-danger" onclick="quitarOverride('${mat}',${i})">↺ Quitar</button>`:''}
+        </td>
+      </tr>`;
+    }
+    html+=`</tbody></table>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-sm btn-success" onclick="guardarAltInicios('${mat}')">💾 Guardar horarios</button>
+        <button class="btn btn-sm btn-outline" onclick="abrirTodosHoy('${mat}')">⚡ Abrir los ${NUM_EJ} hoy</button>
+      </div>
+    </div>`;
+  });
+  c.innerHTML=html;
+}
+function chipEstadoProgramado(mat,i){
+  const v=ventanaAltPara(mat,i);
+  if(!v) return '<span class="estado-chip">🕒 sin programar</span>';
+  const ahora=Date.now();
+  if(ahora<v.start) return `<span class="estado-chip">🕒 habilita ${fechaLegible(v.start)}, ${horaLegible(v.start)}</span>`;
+  if(ahora>=v.end) return '<span class="estado-chip" style="background:#fdeaea;border-color:#f5b5b5;color:#b02a2a">⛔ ventana terminada</span>';
+  return `<span class="estado-chip" style="background:#e6f4ea;border-color:#b7dfc2;color:#1a7f37">🟢 abierto · cierra ${horaLegible(v.end)}</span>`;
+}
+async function prorrogaRapida(mat,i,delta){
+  const matU=(mat||'').toUpperCase();
+  const current=cfgCache.altInicioPorEjercicio||{};
+  const alumno={...(current[matU]||{})};
+  const ov=alumno[i]||{};
+  const base=(ov.minutos!=null && !isNaN(parseInt(ov.minutos,10)))?parseInt(ov.minutos,10):(especialesCache[matU]||120);
+  const nuevo=base+delta;
+  if(nuevo<1){toast('El tiempo no puede quedar por debajo de 1 min','error');return}
+  alumno[i]={...ov, minutos:nuevo};
+  const updated={...current,[matU]:alumno};
+  await guardarAltIniciosDatos(updated, `Ejercicio ${i+1} de ${matU}: ${base} → ${nuevo} min`);
 }
 
 async function saveEspeciales(){
-  const txt = document.getElementById('especialesTxt').value;
-  const especiales = {};
-  txt.split('\n').forEach(line=>{
-    const [m, v] = line.split(',').map(s=> (s||'').trim());
-    if (m && v && !isNaN(parseInt(v,10))) especiales[m.toUpperCase()] = parseInt(v,10);
-  });
-  const altInicio = { fecha: document.getElementById('altFecha').value, hora: document.getElementById('altHora').value || '09:00' };
-  try{
-    await FB.db.collection("config").doc(examConfig.examId).set({ especiales, altInicio }, { merge:true });
-    toast('Modo alternativo guardado','success');
-  }catch(e){ toast('Error al guardar: ' + e.message,'error'); }
-}
-async function removeEspecial(m){
-  delete especialesCache[m];
-  try{
-    await FB.db.collection("config").doc(examConfig.examId).set({ especiales: especialesCache }, { merge:true });
-    renderEspecialesList(); toast('Alumno retirado del modo alternativo','info');
-  }catch(e){ toast('Error: ' + e.message,'error'); }
-}
-function updateDurDisplay(){ document.getElementById('durValue').textContent = document.getElementById('durSlider').value; }
-async function saveDefaultDuration(){
-  const v = parseInt(document.getElementById('durSlider').value,10);
-  try{
-    await FB.db.collection("config").doc(examConfig.examId).set({ defaultDurationMinutes: v }, { merge:true });
-    toast('Duración guardada: ' + v + ' min','success');
-  }catch(e){ toast('Error: ' + e.message,'error'); }
-}
-async function toggleDriveReception(){
-  const abrir = cfgCache.evidenciasAbiertas === false;
-  try{
-    await FB.db.collection("config").doc(examConfig.examId).set({ evidenciasAbiertas: abrir }, { merge:true });
-    toast(abrir ? 'Recepción de evidencias abierta' : 'Recepción cerrada','info');
-  }catch(e){ toast('Error: ' + e.message,'error'); }
-}
-async function toggleExamen(){
-  const cerrar = !cfgCache.examenCerrado;
-  if (!confirm(`¿${cerrar ? 'Cerrar' : 'Abrir'} el examen para todos los alumnos?`)) return;
-  try{
-    await FB.db.collection("config").doc(examConfig.examId).set({ examenCerrado: cerrar }, { merge:true });
-    toast(cerrar ? 'Examen cerrado' : 'Examen abierto','info');
-    if (cerrar) calificarTodos();
-  }catch(e){ toast('Error: ' + e.message,'error'); }
-}
-
-/* ─────── REVISIÓN DEL DOCENTE (modal por alumno) ─────── */
-async function openReviewModal(docId){
-  const exam = allStudentExams.find(e=>e._id === docId);
-  if (!exam){ toast('No encontrado','error'); return; }
-  const ans = exam.respuestas || {};
-  const ovr = exam.overrideItems || {};
-  const ovrEj = exam.overrideEjercicios || {};
-  REV = { docId, exam, ans, ovr, ovrEj };
-
-  const detail = evaluateExam(ans, ovr, ovrEj);
-  let totalAuto = detail.total;
-  let totalFinal = totalAuto;
-
-  const rowsPerEx = detail.perExercise.map(ex=>{
-    const exItems = EXAM.exercises.find(e=>e.id===ex.id).items;
-    const itemRows = ex.items.map(it=>{
-      const q = exItems.find(x=>x.id===it.id);
-      const override = ovr[it.id];
-      const estado = override === true ? 'ok' : override === false ? 'bad' : (it.correct ? 'ok' : 'bad');
-      const rowClass = override === true ? 'rev-row-ok' : override === false ? 'rev-row-bad' : (it.correct ? '' : 'rev-row-bad');
-      const resp = renderStudentAnswer(q, ans);
-      const correcta = renderCorrectAnswer(q);
-      const comentario = (exam.comentariosItems && exam.comentariosItems[it.id]) || '';
-      return `<tr class="${rowClass}">
-        <td>${it.id}</td>
-        <td><div class="rev-resp">${resp}</div></td>
-        <td><div class="rev-resp">${correcta}</div></td>
-        <td>
-          <select class="rev-select ${estado==='ok'?'rev-sel-ok':estado==='bad'?'rev-sel-bad':'rev-sel-pend'}" onchange="onItemOverride('${it.id}',this.value)">
-            <option value="auto" ${override===undefined?'selected':''}>Auto (${it.correct?'✓':'✗'})</option>
-            <option value="ok" ${override===true?'selected':''}>Correcto</option>
-            <option value="bad" ${override===false?'selected':''}>Incorrecto</option>
-          </select>
-        </td>
-        <td>
-          <textarea class="rev-textarea" rows="2" style="min-height:44px;font-size:.8rem" placeholder="Comentario" oninput="onItemComment('${it.id}',this.value)">${esc(comentario)}</textarea>
-        </td>
-      </tr>`;
-    }).join('');
-    const ptsActual = ovrEj[ex.id] ?? ex.automatico;
-    return `<tr class="rev-ex"><td colspan="5">Ej. ${ex.id} · ${ex.title} · <strong>${fmt(ex.automatico)}/${ex.points} auto</strong> · Override: <input type="number" min="0" max="20" step="0.01" class="rev-ej-score" value="${ptsActual}" onchange="onExerciseScore(${ex.id},this.value)" style="margin-left:4px"> pts</td></tr>
-      ${itemRows}`;
-  }).join('');
-
-  const modal = document.getElementById('profModal');
-  modal.innerHTML = `
-    <h2>🔍 Revisión: ${esc(exam.nombre||'')}</h2>
-    <p class="sub">${esc(exam.matricula||'')} · ${esc(exam.grupo||'')} · ${esc(exam.fecha||'')} · <strong>${exam.estado || 'en_progreso'}</strong></p>
-    <div class="score-breakdown" style="margin-bottom:12px">
-      <div class="breakdown-card"><div class="title">Auto (estimada)</div><div class="value">${fmt(totalAuto)}/100</div></div>
-      <div class="breakdown-card"><div class="title">Oficial (override)</div><div class="value" style="color:${totalFinal>=60?'var(--success)':'var(--danger)'}">${fmt(totalFinal)}/100</div></div>
-    </div>
-    <div style="max-height:480px;overflow:auto;border:1px solid var(--lineas);border-radius:8px;margin-bottom:14px">
-      <table class="rev-table">
-        <thead><tr><th>Ítem</th><th>Respuesta del alumno</th><th>Respuesta correcta</th><th>Estado</th><th>Comentario</th></tr></thead>
-        <tbody>${rowsPerEx}</tbody>
-      </table>
-    </div>
-    <div style="margin-bottom:12px">
-      <label style="font-size:.85rem;color:var(--muted);font-weight:600;display:block;margin-bottom:4px">Comentario general para el alumno</label>
-      <textarea class="rev-textarea" id="revGeneral">${esc(exam.comentarios || '')}</textarea>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-      <button class="btn btn-outline" onclick="closeProfModal()">Cancelar</button>
-      <button class="btn btn-danger" onclick="rejectExam()">✗ Rechazar</button>
-      <button class="btn btn-success" onclick="authorizeExam()">✓ Autorizar</button>
-      <button class="btn btn-primary" onclick="saveReviewChanges()">💾 Guardar cambios</button>
-    </div>`;
-  if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([modal]).catch(()=>{});
-  document.getElementById('profOverlay').classList.add('show');
-}
-function closeProfModal(){ document.getElementById('profOverlay').classList.remove('show'); REV = null; }
-
-function renderStudentAnswer(q, ans){
-  if (!q || ans[q.id] == null) return '—';
-  const a = ans[q.id];
-  if (q.type === 'mc') return `${String.fromCharCode(65 + a)}) ${q.options[a]}`;
-  if (q.type === 'tf') return a ? 'Verdadero' : 'Falso';
-  if (q.type === 'fb') return q.blanks.map(b=>`${b.key}: <strong>${esc(a[b.key] || '—')}</strong>`).join(' · ');
-  if (q.type === 'ord') return (Array.isArray(a) ? a : []).join(' → ');
-  if (q.type === 'mat') return q.left.map(l=>`${l.label.replace(/\$/g,'')}: <strong>${esc(a[l.key] || '—')}</strong>`).join(' · ');
-  if (q.type === 'fs') return `<strong>${esc(a)}</strong>`;
-  return JSON.stringify(a);
-}
-function renderCorrectAnswer(q){
-  if (!q) return '—';
-  if (q.type === 'mc') return `${String.fromCharCode(65 + q.answer)}) ${q.options[q.answer]}`;
-  if (q.type === 'tf') return q.answer ? 'Verdadero' : 'Falso';
-  if (q.type === 'fb') return q.blanks.map(b=>`${b.key}: <strong>${esc(b.accept[0])}</strong>`).join(' · ');
-  if (q.type === 'ord') return q.answer.join(' → ');
-  if (q.type === 'mat') return q.left.map(l=>`${l.label.replace(/\$/g,'')}: <strong>${esc(q.answer[l.key])}</strong>`).join(' · ');
-  if (q.type === 'fs') return `<strong>${esc(q.accept[0])}</strong>`;
-  return '';
-}
-
-function onItemOverride(itemId, val){
-  if (!REV) return;
-  if (val === 'auto') delete REV.ovr[itemId];
-  else REV.ovr[itemId] = (val === 'ok');
-}
-function onItemComment(itemId, val){
-  if (!REV) return;
-  REV.exam.comentariosItems = REV.exam.comentariosItems || {};
-  REV.exam.comentariosItems[itemId] = val;
-}
-function onExerciseScore(exId, val){
-  if (!REV) return;
-  const v = parseFloat(val);
-  if (!isNaN(v)) REV.ovrEj[exId] = v;
-  else delete REV.ovrEj[exId];
-}
-
-async function saveReviewChanges(){
-  if (!REV) return;
-  const detail = evaluateExam(REV.ans, REV.ovr, REV.ovrEj);
-  const totalOverride = detail.total;
-  const comentarioGeneral = document.getElementById('revGeneral').value;
-  try{
-    await FB.db.collection(examConfig.collection).doc(REV.docId).update({
-      overrideItems: REV.ovr,
-      overrideEjercicios: REV.ovrEj,
-      comentariosItems: REV.exam.comentariosItems || {},
-      comentarios: comentarioGeneral,
-      puntajeFinal: totalOverride,
-      _editadoPorDocente: true,
-      _fechaEdicion: new Date().toLocaleString('es-MX')
-    });
-    toast('Cambios guardados. El alumno verá su calificación oficial.','success');
-    closeProfModal();
-  }catch(e){ toast('Error al guardar: ' + e.message,'error'); }
-}
-async function authorizeExam(){
-  if (!REV) return;
-  const detail = evaluateExam(REV.ans, REV.ovr, REV.ovrEj);
-  const comentarioGeneral = document.getElementById('revGeneral').value;
-  try{
-    await FB.db.collection(examConfig.collection).doc(REV.docId).update({
-      overrideItems: REV.ovr,
-      overrideEjercicios: REV.ovrEj,
-      comentariosItems: REV.exam.comentariosItems || {},
-      comentarios: comentarioGeneral,
-      puntajeFinal: detail.total,
-      estado: 'autorizado',
-      _editadoPorDocente: true,
-      _fechaEdicion: new Date().toLocaleString('es-MX'),
-      autorizadoEn: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    toast('Examen autorizado','success');
-    closeProfModal();
-  }catch(e){ toast('Error: ' + e.message,'error'); }
-}
-async function rejectExam(){
-  if (!REV) return;
-  const motivo = prompt('Motivo del rechazo (se mostrará al alumno):');
-  if (motivo === null) return;
-  try{
-    await FB.db.collection(examConfig.collection).doc(REV.docId).update({
-      estado: 'rechazado',
-      comentarios: motivo || 'Rechazado por el docente',
-      _editadoPorDocente: true,
-      _fechaEdicion: new Date().toLocaleString('es-MX')
-    });
-    toast('Examen rechazado','info');
-    closeProfModal();
-  }catch(e){ toast('Error: ' + e.message,'error'); }
-}
-
-async function calificarTodos(){
-  const total = allStudentExams.length;
-  if (!total) return;
-  let ok = 0;
-  for (const exam of allStudentExams){
-    if (exam.estado === 'autorizado' || exam.estado === 'rechazado') continue;
-    const det = evaluateExam(exam.respuestas || {}, exam.overrideItems || {}, exam.overrideEjercicios || {});
-    try{
-      await FB.db.collection(examConfig.collection).doc(exam._id).update({
-        puntajeAuto: det.total, detalleEjercicios: det.perExercise
-      });
-      ok++;
-    }catch(e){ console.error(e); }
+  const lineas=document.getElementById('especialesTxt').value.split(/\n/).map(l=>l.trim()).filter(Boolean);
+  const especiales={};
+  for(const l of lineas){
+    const partes=l.split(/[,;\t]/).map(s=>s.trim());
+    const mat=(partes[0]||'').toUpperCase();
+    if(!mat) continue;
+    const min=parseInt(partes[1]||'120',10);
+    if(isNaN(min)||min<1||min>360){
+      toast(`Minutos inválidos para ${mat}: usa un valor de 1 a 360`,'error'); return;
+    }
+    especiales[mat]=min;
   }
-  toast(`${ok} registro(s) calificados automáticamente`,'success');
+  const fecha=document.getElementById('altFecha').value;
+  const hora =document.getElementById('altHora').value||'09:00';
+  if(!fecha){ toast('Indica la fecha de inicio global del modo alternativo','error'); return; }
+  if(!FIREBASE_ENABLED){ toast('Modo demo: no se guarda','warning'); return; }
+  try{
+    const ref=FB.db.collection("config").doc(examConfig.examId);
+    await ref.set({}, {merge:true});
+    await ref.update({ especiales, altInicio:{fecha, hora} });
+    toast(`✓ Modo alternativo guardado (${Object.keys(especiales).length} alumno(s))`,'success');
+  }catch(e){
+    console.error('[saveEspeciales]', e);
+    toast('Error al guardar: '+(e.code==='permission-denied'?'Firestore rechazó la escritura.':e.message),'error');
+  }
+}
+
+function habilitarAhora(mat,i){
+  const matU=(mat||'').toUpperCase();
+  const [hh, mm]=ahoraMX().split(':');
+  const f=document.getElementById(`alt-ej-${matU}-${i}-fecha`);
+  const h=document.getElementById(`alt-ej-${matU}-${i}-hora`);
+  if(f) f.value=todayMX();
+  if(h) h.value=`${hh}:${mm}`;
+  toast(`Ejercicio ${i+1} de ${matU} → hoy ${hh}:${mm}. Pulsa "Guardar horarios".`,'warning');
+}
+
+function quitarOverride(mat,i){
+  const matU=(mat||'').toUpperCase();
+  if(!confirm(`¿Quitar el horario personalizado del ejercicio ${i+1} de ${matU}?`)) return;
+  const current=cfgCache.altInicioPorEjercicio||{};
+  const delAlumno={...(current[matU]||{})};
+  delete delAlumno[i];
+  guardarAltIniciosDatos({...current,[matU]:delAlumno}, `Horario de ${matU} restablecido`);
+}
+
+async function guardarAltInicios(mat){
+  const matU=(mat||'').toUpperCase();
+  if(!/^[A-Z0-9\-_]+$/.test(matU)){
+    toast('La matrícula contiene caracteres no permitidos.','error'); return;
+  }
+  const overrides={};
+  for(let i=0;i<NUM_EJ;i++){
+    const f=document.getElementById(`alt-ej-${matU}-${i}-fecha`)?.value;
+    const h=document.getElementById(`alt-ej-${matU}-${i}-hora`)?.value||'09:00';
+    const m=document.getElementById(`alt-ej-${matU}-${i}-min`)?.value;
+    if(f){
+      overrides[i]={fecha:f,hora:h};
+      const mv=parseInt(m,10);
+      if(!isNaN(mv)&&mv>=1&&mv<=360) overrides[i].minutos=mv;
+    }
+  }
+  const current=cfgCache.altInicioPorEjercicio||{};
+  await guardarAltIniciosDatos({...current,[matU]:overrides}, `Horarios guardados para ${matU}`);
+}
+
+async function guardarAltIniciosDatos(updatedAll, okMsg){
+  if(!FIREBASE_ENABLED){ toast('Modo demo: no se guarda','warning'); return; }
+  try{
+    const ref=FB.db.collection("config").doc(examConfig.examId);
+    await ref.set({}, {merge:true});
+    await ref.update({ altInicioPorEjercicio: updatedAll });
+    toast('✓ '+okMsg,'success');
+  }catch(e){
+    console.error('[guardarAltIniciosDatos]', e);
+    toast('Error al guardar: '+(e.code==='permission-denied'?'Firestore rechazó la escritura.':e.message),'error');
+  }
+}
+
+function abrirTodosHoy(mat){
+  const matU=(mat||'').toUpperCase();
+  if(!confirm(`¿Abrir los ${NUM_EJ} ejercicios de ${matU} a partir de AHORA?`)) return;
+  const [hh, mm]=ahoraMX().split(':');
+  const hoy=todayMX();
+  for(let i=0;i<NUM_EJ;i++){
+    const f=document.getElementById(`alt-ej-${matU}-${i}-fecha`);
+    const h=document.getElementById(`alt-ej-${matU}-${i}-hora`);
+    if(f) f.value=hoy;
+    if(h) h.value=`${hh}:${mm}`;
+  }
+  toast(`Los ${NUM_EJ} ejercicios de ${matU} → hoy ${hh}:${mm}. Pulsa "Guardar horarios" para confirmar.`,'warning');
+}
+
+/* ============================================================
+   CALIFICACIÓN ESTIMADA (docente)
+   Se calcula SIEMPRE desde las respuestas y las decisiones del docente.
+   Solo escribe puntajeAuto y detalleEjercicios. No toca el estado ni la
+   calificación oficial. Omite los registros ya autorizados.
+   ============================================================ */
+async function calificarRegistros(){
+  if(!FIREBASE_ENABLED){ toast('Modo demo: no disponible','warning'); return null; }
+  try{
+    const snap = await FB.db.collection(examConfig.collection).get();
+    const batch = FB.db.batch();
+    let n = 0;
+    snap.docs.forEach(d=>{
+      const x = d.data();
+      if(x.estado === 'autorizado') return;
+      if(!x.respuestas) return;
+      const s = evaluateExam(x.respuestas || {}, x.ajustesDocente || {}, x.ajustesEjercicio || {});
+      batch.update(d.ref, {
+        ...limpiarParaFirestore({ puntajeAuto: s.total, detalleEjercicios: s.perExercise }),
+        calificadoEn: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      n++;
+    });
+    if(n) await batch.commit();
+    return n;
+  }catch(e){
+    console.error('[calificarRegistros]', e);
+    toast('Error al calificar: '+(e.code==='permission-denied'?'Firestore rechazó la escritura. Revisa las reglas.':e.message),'error');
+    return null;
+  }
 }
 async function calificarTodosBtn(){
-  if (!confirm('Se recalculará la calificación automática de todos los registros. ¿Continuar?')) return;
-  await calificarTodos();
+  const n = await calificarRegistros();
+  if(n!=null) toast(`✓ ${n} registro(s) con calificación estimada actualizada`,'success');
 }
-async function refreshProfData(){ if (FIREBASE_ENABLED) loadProfessorData(); }
 
+function renderExamenEstado(){
+  document.getElementById('examenEstado').textContent='Estado: '+(examenCerradoPanel?'🔴 Cerrado':'🟢 Abierto');
+  const b=document.getElementById('btnExamen');
+  b.textContent=examenCerradoPanel?'Reabrir examen':'Cerrar examen';
+  b.className='btn btn-sm '+(examenCerradoPanel?'btn-success':'btn-danger');
+}
+async function toggleExamen(){
+  if(!FIREBASE_ENABLED){toast('Modo demo: no disponible','warning');return}
+  const nuevo=!examenCerradoPanel;
+  const msg=nuevo
+    ? '¿Cerrar el examen? Los alumnos que sigan con su examen abierto lo enviarán automáticamente y las calificaciones estimadas se actualizarán.'
+    : '¿Reabrir el examen?';
+  if(!confirm(msg)) return;
+  try{
+    await FB.db.collection("config").doc(examConfig.examId).set({examenCerrado:nuevo},{merge:true});
+    if(nuevo){
+      const n = await calificarRegistros();
+      toast(`✓ Examen cerrado · ${n ?? 0} registro(s) con estimada actualizada`,'success');
+    } else {
+      toast('✓ Examen reabierto','success');
+    }
+  }catch(e){toast('Error: '+e.message,'error')}
+}
+
+function renderDriveStatus(){
+  document.getElementById('driveStatus').textContent='Estado: '+(driveAbierto?'🟢 Abierta':'🔴 Cerrada');
+  const b=document.getElementById('btnDriveToggle');
+  b.textContent=driveAbierto?'Cerrar recepción de evidencias':'Reabrir recepción de evidencias';
+  b.className='btn btn-sm '+(driveAbierto?'btn-danger':'btn-success');
+}
+async function toggleDriveReception(){
+  if(!FIREBASE_ENABLED){toast('Modo demo: no disponible','warning');return}
+  const nuevo=!driveAbierto;
+  if(!confirm(nuevo?'¿Reabrir la recepción de evidencias?':'¿Cerrar la recepción de evidencias?')) return;
+  try{
+    const idToken=await FB.auth.currentUser.getIdToken();
+    const res=await fetch(examConfig.driveEndpoint,{
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({action:"setStatus",idToken,abierto:nuevo})
+    });
+    const j=await res.json();
+    if(!j.ok) throw new Error(j.error);
+    await FB.db.collection("config").doc(examConfig.examId).set({evidenciasAbiertas:nuevo},{merge:true});
+    toast(nuevo?'✓ Recepción reabierta':'✓ Recepción cerrada','success');
+  }catch(e){ toast('Error: '+e.message,'error'); }
+}
+
+/* ============================================================
+   REVISIÓN DOCENTE
+   ============================================================ */
+function formatRespuesta(item, a){
+  const vacio='<em>sin responder</em>';
+  if(item.type==='mc') return a==null ? vacio : `${letraOpc(a)} ${item.options[a]??''}`;
+  if(item.type==='tf') return a==null ? vacio : (a ? 'Verdadero' : 'Falso');
+  if(item.type==='fb'){
+    if(!a || typeof a!=='object') return vacio;
+    return item.blanks.map(b=>`${esc(b.placeholder)}: <strong>${esc(a[b.key]||'—')}</strong>`).join('<br>');
+  }
+  if(item.type==='ord'){
+    if(!Array.isArray(a)) return vacio;
+    return item.steps.map((s,i)=>`${s} → <strong>${a[i]??'—'}</strong>`).join('<br>');
+  }
+  if(item.type==='mat'){
+    if(!a || typeof a!=='object') return vacio;
+    return item.left.map(l=>{
+      const idx=item.right.findIndex(r=>r.key===a[l.key]);
+      return `${l.label} → <strong>${idx>=0?letraOpc(idx):'—'}</strong>`;
+    }).join('<br>');
+  }
+  if(item.type==='fs') return a ? `<strong>${esc(a)}</strong>` : vacio;
+  return '—';
+}
+function formatCorrecta(item){
+  if(item.type==='mc') return `${letraOpc(item.answer)} ${item.options[item.answer]}`;
+  if(item.type==='tf') return item.answer ? 'Verdadero' : 'Falso';
+  if(item.type==='fb') return item.blanks.map(b=>`${esc(b.placeholder)}: ${esc(b.accept[0])}`).join('<br>');
+  if(item.type==='ord') return item.steps.map((s,i)=>`${s} → ${item.answer[i]}`).join('<br>');
+  if(item.type==='mat') return item.left.map(l=>{
+    const idx=item.right.findIndex(r=>r.key===item.answer[l.key]);
+    return `${l.label} → ${idx>=0?letraOpc(idx):'—'}`;
+  }).join('<br>');
+  if(item.type==='fs') return esc(item.accept[0]);
+  return '—';
+}
+
+function reviewStudent(examId){
+  const ex=allStudentExams.find(e=>e.id===examId);
+  if(!ex) return;
+  abrirRevision(ex);
+}
+
+function abrirRevision(ex){
+  const ans=ex.respuestas||{};
+  const ovr0=ex.ajustesDocente||{};
+  const ej0=ex.ajustesEjercicio||{};
+  const com0=ex.comentariosItems||{};
+  const s=evaluateExam(ans,ovr0,ej0);
+  REV={examId:ex.id, ans};
+
+  let filas='';
+  EXAM.exercises.forEach(e=>{
+    const pe=s.perExercise.find(p=>p.id===e.id);
+    const manual=typeof ej0[e.id]==='number';
+    filas+=`<tr class="rev-ex">
+      <td colspan="4"><strong>${esc(e.title)} (${e.points} pts)</strong></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span style="font-size:.8rem">Puntaje:</span>
+          <input type="text" inputmode="decimal" class="rev-ej-score" data-ej="${e.id}" data-max="${e.points}"
+            data-manual="${manual?'1':''}" value="${fmt(pe.earned)}"
+            oninput="onEjInput(this)" onblur="recalcularRevision()">
+          <span style="font-size:.8rem">/ ${e.points}</span>
+        </div>
+        <div style="font-size:.72rem;color:var(--muted)">Automático: <span class="rev-ej-auto" data-ej="${e.id}">${fmt(pe.automatico)}</span></div>
+      </td>
+      <td></td>
+    </tr>`;
+    e.items.forEach(item=>{
+      const dec=ovr0[item.id]===true?'true':ovr0[item.id]===false?'false':'';
+      filas+=`<tr class="rev-item" data-item="${item.id}">
+        <td>${esc(item.label)}</td>
+        <td class="rev-resp">${formatRespuesta(item, ans[item.id])}</td>
+        <td class="rev-resp">${formatCorrecta(item)}</td>
+        <td class="rev-auto" data-item="${item.id}"></td>
+        <td><select class="rev-select" data-item="${item.id}" onchange="recalcularRevision()">
+          <option value="" ${dec===''?'selected':''}>Automática</option>
+          <option value="true" ${dec==='true'?'selected':''}>✓ Marcar correcta</option>
+          <option value="false" ${dec==='false'?'selected':''}>✗ Marcar incorrecta</option>
+        </select></td>
+        <td><textarea class="rev-item-com" data-item="${item.id}" rows="2" style="width:200px;font-size:.8rem;padding:4px" onblur="guardarComentarioItem('${ex.id}','${item.id}',this.value)">${esc(com0[item.id]||'')}</textarea></td>
+      </tr>`;
+    });
+  });
+
+  const evidencia = ex.evidencias && ex.evidencias.length
+    ? ex.evidencias.map(e=>`<a href="${esc(e.url)}" target="_blank" style="display:inline-block;padding:4px 10px;background:#fff;border-radius:4px;margin:2px;text-decoration:none;color:var(--institucional);font-size:.82rem">📄 ${esc(e.nombre)}</a>`).join('')
+    : '<p style="color:var(--muted)">Sin evidencia</p>';
+
+  const finalInicial = ex.puntajeFinal != null ? ex.puntajeFinal : Math.round(s.total);
+
+  document.getElementById('resultsModal').innerHTML=`
+    <h2>📝 Examen de ${esc(ex.nombre||'—')}</h2>
+    <div class="sub">Matrícula: <strong>${esc(ex.matricula||'—')}</strong> · Grupo: ${esc(ex.grupo||'—')} · Estado: ${etiquetaEstado(ex)}</div>
+
+    <div class="score-display">
+      <div>Calificación estimada: <span class="big-score" id="revCalc">${fmt(s.total)}</span><span class="max-score">/100</span></div>
+      <div class="status">Se recalcula al decidir un ítem o escribir un puntaje. La calificación oficial es la que decidas en «Calificación oficial».</div>
+    </div>
+
+    <div class="results-section">
+      <h3>Respuestas por ítem y puntaje por ejercicio</h3>
+      <div style="overflow-x:auto">
+        <table class="rev-table">
+          <thead><tr><th>Ítem</th><th>Respuesta del alumno</th><th>Respuesta correcta</th><th>Resultado</th><th>Tu decisión / puntaje</th><th>Comentarios</th></tr></thead>
+          <tbody>${filas}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="results-section">
+      <h3>Calificación oficial</h3>
+      <div class="config-row">
+        <label>Calificación oficial (0–100):</label>
+        <input type="number" id="revFinal" min="0" max="100" step="1" value="${Math.round(finalInicial)}" data-manual="${ex.puntajeFinal!=null?'1':''}" style="width:110px" oninput="marcarFinalManual()">
+        <button class="btn btn-sm btn-outline" onclick="sincronizarFinal()">↺ Usar estimada</button>
+      </div>
+      <label style="font-size:.85rem;font-weight:500">Comentarios generales para el alumno</label>
+      <textarea id="revComments" class="rev-textarea" placeholder="Retroalimentación general...">${esc(ex.comentarios||'')}</textarea>
+    </div>
+
+    <div class="results-section"><h3>📎 Evidencia (Drive)</h3>${evidencia}</div>
+
+    <div class="results-actions">
+      <button class="btn btn-outline" onclick="closeResults()">Cerrar</button>
+      <button class="btn btn-warning" onclick="guardarAjustes('${ex.id}')">💾 Guardar ajustes</button>
+      <button class="btn btn-success" onclick="autorizarRegistro('${ex.id}')">✓ Autorizar calificación oficial</button>
+      <button class="btn btn-danger" onclick="rechazarRegistro('${ex.id}')">✗ Rechazar</button>
+    </div>`;
+
+  document.getElementById('resultsOverlay').classList.add('show');
+  recalcularRevision();
+  if(window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('resultsModal')]).catch(()=>{});
+}
+
+function leerAjustesRevision(){
+  const ovr={};
+  document.querySelectorAll('#resultsModal .rev-select').forEach(sel=>{
+    if(sel.value==='true') ovr[sel.dataset.item]=true;
+    else if(sel.value==='false') ovr[sel.dataset.item]=false;
+  });
+  return ovr;
+}
+
+function leerAjustesEjercicio(){
+  const ej={};
+  document.querySelectorAll('#resultsModal .rev-ej-score').forEach(inp=>{
+    if(inp.dataset.manual==='1'){
+      const v=parseFloat(String(inp.value).trim().replace(',','.'));
+      if(!isNaN(v)) ej[inp.dataset.ej]=Math.round(v*100)/100;
+    }
+  });
+  return ej;
+}
+
+async function guardarComentarioItem(examId, itemId, texto){
+  if(!FIREBASE_ENABLED) return;
+  const v=String(texto||'').trim();
+  try{
+    await FB.db.collection(examConfig.collection).doc(examId).update({
+      [`comentariosItems.${itemId}`]: v===''
+        ? firebase.firestore.FieldValue.delete()
+        : v
+    });
+    const ex=allStudentExams.find(e=>e.id===examId);
+    if(ex){
+      ex.comentariosItems=ex.comentariosItems||{};
+      if(v==='') delete ex.comentariosItems[itemId]; else ex.comentariosItems[itemId]=v;
+    }
+    toast('💬 Comentario guardado','success');
+  }catch(e){
+    console.error('[guardarComentarioItem]', e);
+    toast('No se pudo guardar el comentario: '+e.message,'error');
+  }
+}
+
+function leerComentariosItems(){
+  const com={};
+  document.querySelectorAll('#resultsModal .rev-item-com').forEach(t=>{
+    const v=t.value.trim();
+    if(v) com[t.dataset.item]=v;
+  });
+  return com;
+}
+
+function validarPuntajesEjercicio(ej){
+  for(const ex of EXAM.exercises){
+    const v=ej[ex.id];
+    if(v!=null && (v<0 || v>ex.points)){
+      toast(`El puntaje del ejercicio ${ex.id} debe estar entre 0 y ${ex.points}`,'error');
+      return false;
+    }
+  }
+  return true;
+}
+
+function onEjInput(inp){
+  const raw=String(inp.value).trim().replace(',','.');
+  inp.dataset.manual=(raw!=='' && !isNaN(parseFloat(raw))) ? '1' : '';
+  recalcularRevision();
+}
+
+function recalcularRevision(){
+  if(!REV) return;
+  const ovr=leerAjustesRevision();
+  const ej=leerAjustesEjercicio();
+  const s=evaluateExam(REV.ans, ovr, ej);
+
+  EXAM.exercises.forEach(e=>e.items.forEach(item=>{
+    const r=evaluateItem(item, REV.ans, ovr);
+    const estado = r.correct ? 'ok' : 'bad';
+    const texto  = (r.correct ? '✓ correcta' : '✗ incorrecta') + (r.unanswered ? ' (sin responder)' : '');
+    const row=document.querySelector(`#resultsModal .rev-item[data-item="${item.id}"]`);
+    const td =document.querySelector(`#resultsModal .rev-auto[data-item="${item.id}"]`);
+    const sel=document.querySelector(`#resultsModal .rev-select[data-item="${item.id}"]`);
+    if(row){
+      row.classList.remove('rev-row-ok','rev-row-bad','rev-row-pend');
+      row.classList.add('rev-row-'+estado);
+    }
+    if(td){
+      td.textContent=texto;
+      td.className='rev-auto rev-'+estado;
+    }
+    if(sel){
+      sel.className='rev-select rev-sel-'+estado;
+    }
+  }));
+
+  s.perExercise.forEach(p=>{
+    const inp=document.querySelector(`#resultsModal .rev-ej-score[data-ej="${p.id}"]`);
+    const aut=document.querySelector(`#resultsModal .rev-ej-auto[data-ej="${p.id}"]`);
+    if(aut) aut.textContent=fmt(p.automatico);
+    if(inp && inp.dataset.manual!=='1' && document.activeElement!==inp) inp.value=fmt(p.earned);
+  });
+
+  const calc=document.getElementById('revCalc');
+  if(calc) calc.textContent=fmt(s.total);
+  const f=document.getElementById('revFinal');
+  if(f && f.dataset.manual!=='1') f.value=Math.round(s.total);
+
+  REV.ovr=ovr; REV.ej=ej; REV.s=s;
+}
+
+function marcarFinalManual(){
+  const f=document.getElementById('revFinal');
+  if(f) f.dataset.manual='1';
+}
+
+function sincronizarFinal(){
+  const f=document.getElementById('revFinal');
+  if(!f || !REV) return;
+  const s=evaluateExam(REV.ans, leerAjustesRevision(), leerAjustesEjercicio());
+  f.dataset.manual='';
+  f.value=Math.round(s.total);
+  recalcularRevision();
+}
+
+/* Guarda decisiones, puntajes y estimada. No cambia el estado ni la oficial. */
+async function guardarAjustes(examId){
+  if(!FIREBASE_ENABLED){ toast('Modo demo: no se guarda','warning'); return false; }
+  const ex=allStudentExams.find(e=>e.id===examId);
+  if(!ex) return false;
+  const ovr=leerAjustesRevision();
+  const ej=leerAjustesEjercicio();
+  if(!validarPuntajesEjercicio(ej)) return false;
+  const s=evaluateExam(ex.respuestas||{}, ovr, ej);
+  const comentarios=document.getElementById('revComments')?.value||'';
+  try{
+    await FB.db.collection(examConfig.collection).doc(examId).update({
+      ...limpiarParaFirestore({
+        ajustesDocente: ovr,
+        ajustesEjercicio: ej,
+        comentariosItems: leerComentariosItems(),
+        puntajeAuto: s.total,
+        detalleEjercicios: s.perExercise,
+        pendientesManual: s.pendingCount ?? 0,
+        comentarios
+      }),
+      calificadoEn: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    toast('✓ Ajustes guardados','success');
+    return true;
+  }catch(e){
+    console.error('[guardarAjustes]', e);
+    toast('Error al guardar: '+(e.code==='permission-denied'?'Firestore rechazó la escritura. Revisa las reglas.':e.message),'error');
+    return false;
+  }
+}
+
+/* Autoriza la calificación oficial. NO recalcula la estimada: solo escribe
+   la oficial, el estado, los ajustes y los comentarios. */
+async function autorizarRegistro(examId){
+  if(!FIREBASE_ENABLED){ toast('Modo demo','warning'); return; }
+  const ex=allStudentExams.find(e=>e.id===examId);
+  if(!ex) return;
+  const f=document.getElementById('revFinal');
+  const nota=parseFloat(String(f?.value).replace(',','.'));
+  if(isNaN(nota)||nota<0||nota>100){ toast('La calificación oficial debe ser un número de 0 a 100','error'); return; }
+  const ej=leerAjustesEjercicio();
+  if(!validarPuntajesEjercicio(ej)) return;
+  if(!confirm(`¿Autorizar la calificación oficial de ${ex.nombre||'—'} con ${fmt(nota)}/100? El alumno la verá como oficial.`)) return;
+  const ovr=leerAjustesRevision();
+  try{
+    await FB.db.collection(examConfig.collection).doc(examId).update({
+      ...limpiarParaFirestore({
+        estado: "autorizado",
+        puntajeFinal: Math.round(nota*100)/100,
+        ajustesDocente: ovr,
+        ajustesEjercicio: ej,
+        comentariosItems: leerComentariosItems(),
+        comentarios: document.getElementById('revComments')?.value||'',
+        autorizadoPor: "Dr. J. Adrián Cerda R."
+      }),
+      autorizadoEn: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    toast('✓ Calificación oficial autorizada','success');
+    closeResults();
+  }catch(e){
+    console.error('[autorizarRegistro]', e);
+    toast('Error al autorizar: '+(e.code==='permission-denied'?'Firestore rechazó la escritura. Revisa reglas.':e.message),'error');
+  }
+}
+
+async function rechazarRegistro(examId){
+  if(!FIREBASE_ENABLED){ toast('Modo demo','warning'); return; }
+  if(!confirm('¿Rechazar este examen? El alumno verá que no fue aceptado.')) return;
+  try{
+    await FB.db.collection(examConfig.collection).doc(examId).update({
+      ...limpiarParaFirestore({
+        estado: "rechazado",
+        comentarios: document.getElementById('revComments')?.value||'',
+        comentariosItems: leerComentariosItems()
+      })
+    });
+    toast('Examen rechazado','warning');
+    closeResults();
+  }catch(e){
+    console.error('[rechazarRegistro]', e);
+    toast('Error al rechazar: '+e.message,'error');
+  }
+}
+
+/* ============================================================
+   VERIFICACIÓN DE EVIDENCIA
+   ============================================================ */
+async function verifyStudentEvidence(examId){
+  const ex=allStudentExams.find(e=>e.id===examId);
+  if(!ex){toast('Registro no encontrado','warning');return}
+  if(!ex.evidencias||!ex.evidencias.length){
+    toast('Este alumno no tiene evidencias registradas.','warning');
+    return;
+  }
+  document.getElementById('resultsModal').innerHTML=`<h2>🔍 Verificación de Evidencia</h2><div class="sub">Alumno: ${esc(ex.nombre||'—')} · Matrícula: ${esc(ex.matricula||'—')}</div><div id="verifyResults"><p style="color:var(--muted)">Verificando ${ex.evidencias.length} archivo(s)...</p></div><div class="results-actions"><button class="btn btn-outline" onclick="closeResults()">Cerrar</button></div>`;
+  document.getElementById('resultsOverlay').classList.add('show');
+  const container=document.getElementById('verifyResults');
+  container.innerHTML='';
+  for(let i=0;i<ex.evidencias.length;i++){
+    const ev=ex.evidencias[i];
+    const div=document.createElement('div');
+    div.className='verify-result';
+    div.innerHTML=`<h4 style="margin-bottom:6px">📄 ${esc(ev.nombre)}</h4><div id="verify-${i}"><span class="verify-spinner"></span> Analizando...</div>`;
+    container.appendChild(div);
+    try{
+      const result=await verifyEvidence(ev);
+      const scoreColor=result.score>=70?'var(--success)':result.score>=40?'var(--warning)':'var(--danger)';
+      document.getElementById(`verify-${i}`).innerHTML=`<div><strong>Score de confianza: ${result.score}%</strong></div><div class="score-bar"><div class="score-fill" style="width:${result.score}%;background:${scoreColor}"></div></div><div class="checks">${result.checks.map(c=>`<div>${c}</div>`).join('')}</div>${result.textPreview?`<div style="margin-top:6px;font-size:.78rem;color:var(--muted)">Texto detectado: "${esc(result.textPreview.substring(0,150))}..."</div>`:''}`;
+    }catch(e){
+      document.getElementById(`verify-${i}`).innerHTML=`<p class="text-danger">No se pudo verificar automáticamente (${esc(e.message)}). <a href="${esc(ev.url)}" target="_blank">Abrir archivo</a></p>`;
+    }
+  }
+}
+
+async function verifyEvidence(evidence){
+  const response=await fetch(evidence.url);
+  const blob=await response.blob();
+  if(evidence.tipo==='application/pdf'){
+    return await verifyPDF(blob);
+  } else {
+    return await verifyImage(blob);
+  }
+}
+
+async function verifyImage(blob){
+  return new Promise((resolve)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const canvas=document.createElement('canvas');
+      const ctx=canvas.getContext('2d');
+      const maxDim=200;const scale=Math.min(maxDim/img.width,maxDim/img.height);
+      canvas.width=img.width*scale;canvas.height=img.height*scale;
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const imageData=ctx.getImageData(0,0,canvas.width,canvas.height);
+      const pixels=imageData.data;
+      let sum=0,sumSq=0,count=0,edgeCount=0;
+      const brightness=new Array(canvas.width*canvas.height);
+      for(let i=0;i<pixels.length;i+=4){
+        const lum=pixels[i]*0.299+pixels[i+1]*0.587+pixels[i+2]*0.114;
+        brightness[count]=lum;sum+=lum;sumSq+=lum*lum;count++;
+      }
+      const mean=sum/count;
+      const variance=(sumSq/count)-(mean*mean);
+      const stdDev=Math.sqrt(Math.max(0,variance));
+      for(let y=1;y<canvas.height-1;y++){
+        for(let x=1;x<canvas.width-1;x++){
+          const idx=y*canvas.width+x;
+          if(Math.abs(brightness[idx]-brightness[idx+1])>30||
+             Math.abs(brightness[idx]-brightness[idx+canvas.width])>30) edgeCount++;
+        }
+      }
+      const aspectRatio=img.width/img.height;
+      const edgeRatio=edgeCount/count;
+      let score=0;const checks=[];
+      if(stdDev>10){score+=25;checks.push("✓ Imagen no está en blanco")}else checks.push("✗ Imagen parece en blanco");
+      if(edgeRatio>0.05){score+=25;checks.push("✓ Se detectan trazos/escritura")}else checks.push("⚠ Pocos trazos detectados");
+      if(aspectRatio>0.5&&aspectRatio<1.5){score+=25;checks.push("✓ Relación de aspecto de página")}else checks.push(`? Aspect ${aspectRatio.toFixed(2)} (no es página típica)`);
+      if(mean>50&&mean<240){score+=25;checks.push("✓ Iluminación adecuada")}else checks.push("⚠ Iluminación inadecuada");
+      resolve({score,checks,aspectRatio:aspectRatio.toFixed(2),stdDev:stdDev.toFixed(1)});
+    };
+    img.onerror=()=>resolve({score:0,checks:["✗ No se pudo cargar"]});
+    img.src=URL.createObjectURL(blob);
+  });
+}
+
+async function verifyPDF(blob){
+  if(!window.pdfjsLib)return{score:0,checks:["✗ pdf.js no disponible"]};
+  try{
+    const arrayBuffer=await blob.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument(arrayBuffer).promise;
+    const numPages=pdf.numPages;
+    let allText='';
+    for(let i=1;i<=Math.min(numPages,5);i++){
+      const page=await pdf.getPage(i);
+      const tc=await page.getTextContent();
+      allText+=' '+tc.items.map(it=>it.str).join(' ');
+    }
+    const patterns=[/\d+[.,]\d+/,/[+\-*=]/,/limite|límite|derivada|función|funcion|elasticidad|demanda|oferta/i,/[xy]\s*[²^]/,/\(\s*\d+\s*\)/];
+    let found=0;patterns.forEach(p=>{if(p.test(allText))found++});
+    const score=Math.min(100,(numPages>0?30:0)+(found*14));
+    const checks=[
+      numPages>0?`✓ PDF tiene ${numPages} página(s)`:"✗ PDF vacío",
+      found>0?`✓ ${found} indicadores matemáticos encontrados`:"⚠ No se detectó contenido matemático",
+      allText.length>100?"✓ Texto extraído correctamente":"⚠ Poco texto extraído (¿es escaneo?)"
+    ];
+    return{score,checks,numPages,foundPatterns:found,textPreview:allText.substring(0,200).trim()};
+  }catch(e){return{score:0,checks:["✗ Error: "+e.message]}}
+}
+
+/* ============================================================
+   REPORTES
+   ============================================================ */
+function renderStats(){
+  const c=document.getElementById('statsGrid');
+  if(!allStudentExams.length){c.innerHTML='<p style="color:var(--muted)">Sin datos aún.</p>';return}
+  const conNota=allStudentExams.filter(e=>e.puntajeAuto!=null || e.puntajeFinal!=null);
+  const scores=conNota.map(e=>e.estado==='autorizado' && e.puntajeFinal!=null ? e.puntajeFinal : e.puntajeAuto);
+  const confirmados=allStudentExams.filter(e=>estadoReal(e)==='confirmado' || estadoReal(e)==='autorizado').length;
+  const sinConfirmar=allStudentExams.filter(e=>estadoReal(e)==='sin_confirmar').length;
+  const autorizados=allStudentExams.filter(e=>e.estado==='autorizado').length;
+  const pendientes=allStudentExams.filter(e=>estadoReal(e)==='confirmado').length;
+  const avg=scores.length?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):'—';
+  const max=scores.length?fmt(Math.max(...scores)):'—';
+  const min=scores.length?fmt(Math.min(...scores)):'—';
+  const approved=scores.filter(s=>s>=70).length;
+  const passRate=scores.length?((approved/scores.length)*100).toFixed(0)+'%':'—';
+  c.innerHTML=`
+    <div class="report-card"><h4>Total registros</h4><div class="stat">${allStudentExams.length}</div><div class="desc">incluye en curso</div></div>
+    <div class="report-card"><h4>Con calificación</h4><div class="stat">${scores.length}</div><div class="desc">estimada u oficial</div></div>
+    <div class="report-card"><h4>Promedio</h4><div class="stat">${avg}</div><div class="desc">sobre 100</div></div>
+    <div class="report-card"><h4>Aprobación</h4><div class="stat">${passRate}</div><div class="desc">${approved}/${scores.length} aprobados</div></div>
+    <div class="report-card"><h4>Rango</h4><div class="stat">${min}-${max}</div><div class="desc">mín-máx</div></div>
+    <div class="report-card"><h4>Por revisar</h4><div class="stat">${pendientes}</div><div class="desc">${confirmados} confirmados · ${sinConfirmar} sin confirmar · ${autorizados} oficiales</div></div>
+  `;
+}
+
+async function refreshProfData(){
+  if(!FIREBASE_ENABLED){ toast('Modo demo: sin datos remotos','warning'); return; }
+  try{
+    const snap=await FB.db.collection(examConfig.collection).get();
+    allStudentExams=snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderStudentsList();
+    renderStats();
+    toast('✓ Datos actualizados','success');
+  }catch(e){
+    console.error('[refreshProfData]', e);
+    toast('Error al refrescar: '+e.message,'error');
+  }
+}
+
+/* CSV: la columna de calificación indica si es oficial o estimada */
 function generateCSV(){
-  if (!allStudentExams.length){ toast('Sin datos para exportar','error'); return; }
-  const headers = ['Nombre','Matrícula','Grupo','Estado','Fecha','Estimada','Oficial','Editado'];
-  const rows = allStudentExams.map(e=>[
-    e.nombre||'', e.matricula||'', e.grupo||'', e.estado||'',
-    e.fecha||'', e.puntajeAuto != null ? fmt(e.puntajeAuto) : '',
-    e.puntajeFinal != null ? fmt(e.puntajeFinal) : '',
-    e._editadoPorDocente ? 'Sí' : 'No'
-  ]);
-  const csv = [headers, ...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
-  const blob = new Blob(['\ufeff'+csv], { type:'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href = url; a.download = 'resultados_mate_economia_' + new Date().toISOString().slice(0,10) + '.csv';
-  a.click(); URL.revokeObjectURL(url);
-  toast('CSV descargado','success');
-}
-function generateStatsPDF(){
-  const el = document.getElementById('statsGrid');
-  if (!el){ toast('Sin datos','error'); return; }
-  html2pdf().from(el).set({ margin:10, filename:'resumen_mate_economia_' + new Date().toISOString().slice(0,10) + '.pdf', html2canvas:{scale:2}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'} }).save();
+  if(!allStudentExams.length){toast('Sin datos','warning');return}
+  let csv='Matricula,Nombre,Grupo,Fecha,Estado,CalificacionOficial,CalificacionEstimada,Evidencias,Comentarios\n';
+  allStudentExams.forEach(ex=>{
+    const ev=ex.evidencias?ex.evidencias.length:0;
+    const comments=(ex.comentarios||'').replace(/"/g,'""').replace(/\n/g,' ');
+    const fecha=ex.enviadoEn?new Date(ex.enviadoEn.toDate()).toLocaleString():'';
+    const oficial = ex.estado==='autorizado' && ex.puntajeFinal!=null ? fmt(ex.puntajeFinal) : '';
+    const estimada = ex.puntajeAuto!=null ? fmt(ex.puntajeAuto) : '';
+    csv+=`"${ex.matricula||''}","${ex.nombre||''}","${ex.grupo||''}","${fecha}","${estadoReal(ex)}","${oficial}","${estimada}","${ev}","${comments}"\n`;
+  });
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`Reporte_${examConfig.collection}_${new Date().toISOString().split('T')[0]}.csv`;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  toast('📋 CSV descargado','success');
 }
 
+function generateStatsPDF(){
+  if(!allStudentExams.length){toast('Sin datos','warning');return}
+  const conNota=allStudentExams.filter(e=>e.puntajeAuto!=null || e.puntajeFinal!=null);
+  const scores=conNota.map(e=>e.estado==='autorizado' && e.puntajeFinal!=null ? e.puntajeFinal : e.puntajeAuto);
+  const avg=scores.length?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):'—';
+  const approved=scores.filter(s=>s>=70).length;
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+    body{font-family:Georgia,serif;padding:30px;color:#23466E}
+    h1{text-align:center}
+    table{width:100%;border-collapse:collapse;margin:20px 0}
+    td,th{border:1px solid #BEC6D0;padding:8px}
+    th{background:#23466E;color:#fff}
+    .stat{text-align:center;font-size:2rem;font-weight:700}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+    .card{background:#f5f7fa;padding:14px;border-radius:6px;text-align:center}
+  </style></head><body>
+    <h1>Reporte · ${examConfig.subject}</h1>
+    <p style="text-align:center;color:#6c7a89">Dr. J. Adrián Cerda R. · ${new Date().toLocaleString('es-MX')}</p>
+    <div class="grid">
+      <div class="card"><div>Con calificación</div><div class="stat">${scores.length}</div></div>
+      <div class="card"><div>Promedio</div><div class="stat">${avg}</div></div>
+      <div class="card"><div>Aprobados</div><div class="stat">${approved}/${scores.length}</div></div>
+    </div>
+    <table><tr><th>Matrícula</th><th>Nombre</th><th>Grupo</th><th>Calificación</th><th>Estado</th></tr>
+    ${conNota.map(ex=>{
+      const oficial = ex.estado==='autorizado' && ex.puntajeFinal!=null;
+      const val = oficial ? fmt(ex.puntajeFinal)+' (oficial)' : fmt(ex.puntajeAuto)+' (estimada)';
+      return `<tr><td>${esc(ex.matricula||'')}</td><td>${esc(ex.nombre||'')}</td><td>${esc(ex.grupo||'')}</td><td>${val}</td><td>${esc(estadoReal(ex))}</td></tr>`;
+    }).join('')}
+    </table></body></html>`;
+  const opt={margin:10,filename:`Reporte_${examConfig.collection}.pdf`,image:{type:'jpeg',quality:0.98},html2canvas:{scale:2},jsPDF:{unit:'mm',format:'letter',orientation:'portrait'}};
+  const tf=document.createElement('iframe');
+  tf.style.position='fixed';tf.style.left='-9999px';tf.style.width='800px';tf.style.height='1100px';
+  document.body.appendChild(tf);
+  const d=tf.contentDocument;d.open();d.write(html);d.close();
+  setTimeout(()=>{
+    html2pdf().set(opt).from(d.body).save().then(()=>{
+      document.body.removeChild(tf);
+      toast('📄 PDF descargado','success');
+    });
+  },500);
+}
+
+async function deleteRecord(examId, ev){
+  if(!FIREBASE_ENABLED){toast('Modo demo: no disponible','warning');return}
+  const ex = allStudentExams.find(e=>e.id===examId);
+  const nombre = ex ? `${ex.nombre||'—'} (${ex.matricula||'—'})` : 'este registro';
+  if(!confirm(
+    `¿Eliminar el registro de ${nombre}?\n\n` +
+    `• El alumno podrá volver a entrar y empezará un intento nuevo.\n` +
+    `• Los archivos ya guardados en Drive NO se borran.`
+  )) return;
+  const btn = ev?.target?.closest('button');
+  if(btn){ btn.disabled = true; btn.textContent = '…'; }
+  try{
+    await FB.db.collection(examConfig.collection).doc(examId).delete();
+    allStudentExams = allStudentExams.filter(e => e.id !== examId);
+    renderStudentsList();
+    renderStats();
+    toast('✓ Registro eliminado','success');
+  }catch(e){
+    console.error('[deleteRecord]', e);
+    let msg = e.message || 'Error desconocido';
+    if(e.code === 'permission-denied' || /insufficient permissions/i.test(msg)){
+      msg = 'Firestore rechazó el borrado. Revisa las reglas.';
+    }
+    toast('Error al eliminar: ' + msg,'error');
+    if(btn){ btn.disabled = false; btn.textContent = '🗑️'; }
+  }
+}
+
+function closeResults(){
+  document.getElementById('resultsOverlay').classList.remove('show');
+  REV = null;
+}
+
+function openProfessorPanel(){
+  if(isProfessor) return;
+  if(FIREBASE_ENABLED){
+    toast('Inicia sesión con la cuenta del docente para acceder al panel.','warning');
+    doLogout();
+    return;
+  }
+  const pass=prompt('Contraseña del docente (demo):');
+  if(pass==='cerda2025'){
+    isProfessor=true;
+    showApp();
+  } else if(pass!==null){
+    toast('Contraseña incorrecta','error');
+  }
+}
 /* ─────── INICIO ─────── */
 window.addEventListener('DOMContentLoaded', ()=>{
   initFirebase();
   if (!FIREBASE_ENABLED){ handleAuthState(null); }
 });
-
 window.addEventListener('keydown', (e)=>{
   if (e.key === 'Escape'){
-    document.getElementById('resultsOverlay').classList.remove('show');
+    closeResults();
     document.getElementById('profOverlay').classList.remove('show');
     document.getElementById('refOverlay').classList.remove('show');
   }
